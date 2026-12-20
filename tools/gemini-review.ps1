@@ -30,7 +30,12 @@ foreach ($tool in @("gh", "agy")) {
 
 # Le diff et la description de la PR sont donnés à Gemini dans un fichier temporaire,
 # pour ne pas dépasser la longueur maximale d'une ligne de commande Windows.
-$pr = gh pr view $Pr --json title,body | ConvertFrom-Json
+
+# Sécurité : le dépôt est public. On ne donne jamais à Gemini (qui a tous les droits sur le PC)
+# un texte écrit par quelqu'un d'autre que les comptes autorisés (injection de prompt).
+$AllowedAuthors = @("Yann-Ey")
+$pr = gh pr view $Pr --json title,body,author | ConvertFrom-Json
+if ($AllowedAuthors -notcontains $pr.author.login) { throw "PR #$Pr ouverte par $($pr.author.login) : refusée (auteur non autorisé)." }
 $diff = gh pr diff $Pr
 $context = Join-Path $env:TEMP "gemini-review-$Pr.md"
 @"
@@ -45,15 +50,18 @@ $($diff -join "`n")
 "@ | Set-Content -Path $context -Encoding UTF8
 
 $prompt = @"
-Tu es relecteur de code pour ce mod Minecraft. Respecte les règles de GEMINI.md et la conception de docs/conception.md.
+Tu es relecteur de code pour ce mod Minecraft. Respecte AGENTS.md (règles communes), GEMINI.md, docs/pitfalls.md et docs/conception.md.
 Lis le fichier $context (description et diff de la PR #$Pr), puis les fichiers du dépôt si besoin.
 Ne modifie AUCUN fichier.
-Réponds en français, en Markdown, avec exactement ces sections :
-## Bugs (ce qui va casser en jeu, avec fichier et ligne)
-## API douteuses (méthodes Minecraft/Fabric/Cobblemon qui n'existent peut-être pas en 1.21.1 ; vérifie avec les MCP minecraft-modding et mcmodding)
-## Conception (écarts avec docs/conception.md)
-## Améliorations (facultatif, court)
-Si une section est vide, écris « Rien. ». Ne flatte pas, sois précis.
+Réponds en français, en Markdown. Chaque remarque suit EXACTEMENT ce format, une par ligne :
+- [BLOQUANT|MAJEUR|MINEUR] chemin/fichier.java:ligne — le problème — Preuve : ce que tu as lu (code du dépôt, retour du MCP minecraft-modding/mcmodding avec la signature exacte, fichier de Cobblemon).
+Une remarque SANS preuve vérifiée commence par [HYPOTHÈSE À VÉRIFIER] au lieu de la sévérité. N'invente aucune API, aucun nom de Pokémon : vérifie ou marque HYPOTHÈSE.
+Sections, dans cet ordre :
+## Bugs
+## API douteuses
+## Conception (écarts avec docs/conception.md et docs/decisions.md)
+## Tests limites à ajouter (cas que l'auteur n'a pas pensé à tester : mort pendant l'action, inventaire plein, déconnexion, chunk non chargé, sauvegarde/relance)
+Si une section est vide, écris « Rien. ». Ne flatte pas.
 "@
 
 $geminiArgs = @("-p", $prompt)

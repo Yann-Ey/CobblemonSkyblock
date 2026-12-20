@@ -42,7 +42,14 @@ git fetch origin main
 git switch -C $branch origin/main
 
 # Récupère le titre et le texte de l'issue depuis GitHub.
-$data = gh issue view $Issue --json title,body | ConvertFrom-Json
+
+# Sécurité : le dépôt est public. On ne donne jamais à Gemini (qui a tous les droits sur le PC)
+# un texte écrit par quelqu'un d'autre que les comptes autorisés (injection de prompt).
+$AllowedAuthors = @("Yann-Ey")
+$data = gh issue view $Issue --json title,body,author,comments | ConvertFrom-Json
+if ($AllowedAuthors -notcontains $data.author.login) { throw "Issue #$Issue écrite par $($data.author.login) : refusée (auteur non autorisé)." }
+$foreign = @($data.comments | Where-Object { $AllowedAuthors -notcontains $_.author.login })
+if ($foreign.Count -gt 0) { Write-Warning "Commentaires d'autres comptes ignorés : ils ne sont pas transmis à Gemini." }
 $title = $data.title
 
 $prompt = @"

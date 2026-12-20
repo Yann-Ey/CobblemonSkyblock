@@ -10,13 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
+      - name: Contrôles déterministes (traductions, fichiers interdits, périmètre gemini/*)
+        run: python3 tools/ci/check.py
       - run: ./gradlew build --stacktrace
+      - name: Vrai serveur dédié avec le mod (monde One Block) qui démarre sans erreur
+        run: bash tools/ci/server-smoke.sh
       - uses: actions/upload-artifact@v4
         with:
           name: cobblemonskyblock-jar

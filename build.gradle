@@ -31,6 +31,10 @@ loom {
     }
 }
 
+configurations {
+    devServerExtra
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
@@ -45,6 +49,8 @@ dependencies {
     localRuntime "org.graalvm.truffle:truffle-api:22.3.0"
     localRuntime "org.graalvm.regex:regex:22.3.0"
     localRuntime "com.ibm.icu:icu4j:71.1"
+    // icu4j est une bibliothèque « client » de Minecraft : Loom l'enlève du serveur de dev. GraalVM en a besoin.
+    devServerExtra "com.ibm.icu:icu4j:73.2"
 }
 
 processResources {
@@ -63,4 +69,9 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Serveur de dev : on rajoute icu4j (voir devServerExtra) pour que les combats Cobblemon (GraalVM) démarrent.
+tasks.matching { it.name == "runServer" }.configureEach {
+    classpath(configurations.devServerExtra)
 }

@@ -1,10 +1,12 @@
 # Règles pour Gemini (codeur du projet)
 
+**Lis d'abord `AGENTS.md` (règles communes à Claude et Gemini), puis `docs/pitfalls.md` et `docs/decisions.md`.** Ce fichier ne contient que ce qui est propre à ton rôle.
+
 Tu codes les petites fonctionnalités d'un mod Minecraft. L'infrastructure (structure, réseau, config, logique centrale) est écrite par Claude : appuie-toi dessus, ne la réécris pas. Claude relit chaque PR de façon très stricte avant fusion : un code qui ne respecte pas ces règles est refusé.
 
 ## Le projet
 
-- Mod **Cobblemon Skyblock** : **Fabric**, **Minecraft 1.21.1**, **Java 21**, **Cobblemon 1.7.x** (versions exactes dans `gradle.properties` et `build.gradle`).
+- Mod **Cobblemon Skyblock** : **Fabric**, **Minecraft 1.21.1**, **Java 21**, **Cobblemon 1.8.4** (versions exactes dans `gradle.properties` et `build.gradle`).
 - La conception du mod est dans `docs/conception.md` : lis-la avant toute tâche.
 - Code commun dans `src/main/java`, code client (écrans, rendu) dans `src/client/java`.
 - Textes affichés au joueur : jamais en dur, toujours une clé dans `src/main/resources/assets/<modid>/lang/` (fichiers `fr_fr.json` **et** `en_us.json`).
