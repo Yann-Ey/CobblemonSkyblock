@@ -37,7 +37,13 @@ Les serveurs MCP d'agy s'ajoutent avec `agy mcp add` (ils sont stockés dans `~/
 3. Le script crée la branche `gemini/issue-42`, fait coder Gemini, pousse et ouvre la PR.
 4. Tu dis à Claude « relis la PR de l'issue 42 ». Claude relit avec la checklist de la PR, corrige ou renvoie à Gemini, puis fusionne.
 
+## Relecture croisée
+
+Les deux IA se relisent l'une l'autre, sur GitHub, en commentaires de PR :
+- **PR de Gemini** (petites fonctionnalités) : Claude relit, corrige ou renvoie la tâche.
+- **PR de Claude** (grosses parties) : `.\tools\gemini-review.ps1 -Pr 3` fait relire la PR par Gemini, qui poste son avis en commentaire (bugs, API douteuses, écarts avec la conception). Claude répond à chaque point, corrige ce qui est juste, puis fusionne.
+
 ## Analyse de vidéos
 
-- **Gemini** regarde directement une vidéo YouTube publique (colle le lien dans l'app Gemini) : gratuit avec ton abonnement. Bon pour un premier résumé.
+- **Gemini** dans Antigravity CLI ne lit pas YouTube (testé le 2026-12-20). L'app Gemini (gemini.google.com) sait résumer un lien YouTube si besoin.
 - **Claude** peut aussi regarder une vidéo YouTube (outil vidIQ, 25 crédits par vidéo) pour vérifier et produire la fiche du mod : mécaniques, objets, interfaces, règles, ce qu'on peut améliorer.
