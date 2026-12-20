@@ -12,7 +12,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Réglages du mod, lus dans {@code config/cobblemonskyblock.json}.
@@ -54,6 +56,22 @@ public final class SkyblockConfig {
      * 1200 = une minute : assez long pour qu'une tentative d'apparition soit cohérente, assez court pour varier.
      */
     public int biomeShuffleTicks = 1200;
+
+    /** Pokémon clés pour progresser : leurs apparitions sont multipliées. */
+    public List<String> keyPokemon = new ArrayList<>(List.of(
+            "slugma", "magcargo", "geodude", "drilbur", "nosepass", "aron",
+            "bronzor", "magnemite", "honedge", "durant", "ferroseed"));
+
+    /** Multiplicateur du poids d'apparition des Pokémon clés (validé par Yann : x2). */
+    public float keyPokemonWeightMultiplier = 2.0F;
+
+    /** Niveau maximum des Pokémon sauvages par dimension (0 ou absent = pas de plafond). */
+    public Map<String, Integer> levelCaps = new LinkedHashMap<>(Map.of(
+            "minecraft:overworld", 25,
+            "minecraft:the_nether", 45));
+
+    /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
+    public float magikarpRodTemplateChance = 5.0F;
 
     /** Espèces qui remplissent un seau de lave (identifiant Cobblemon, sans « cobblemon: »). */
     public List<String> lavaPokemon = new ArrayList<>(List.of("slugma", "magcargo"));

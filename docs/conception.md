@@ -69,3 +69,10 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - **Pêche** (8 espèces seulement par la pêche, + Barpau en slime chunk) : la Poké Canne demande un modèle de forge introuvable sur l'île → bloqué.
 - **Bloqués** : Galekid/Aron (minerai de fer), Forgerette/Mordudor/Poltchageist (structures), Barpau/Milobellus (pêche).
 - **77 Pokémon normaux sans aucune apparition** (+ tous les légendaires) : Charbi, Skitty, Blizzi, Chenipotte, Rocabot, Moufouette, Pawmi… Seulement par évolution, ou jamais.
+
+## Équilibrage validé par Yann (2026-12-20)
+- Pokémon clés x2 (config `keyPokemon`) : Limagma, Volcaropod, Racaillou, Rototaupe, Tarinor, Galekid, Archéomire, Magnéti, Monorpale, Fermite, Grindur.
+- Niveau max des sauvages : 25 dans l'Overworld, 45 dans le Nether, pas de plafond dans l'Espace (config `levelCaps`).
+- Galekid : apparition normale ajoutée sans minerai de fer (spawn_pool_world/aron.json).
+- Modèle de Poké Canne : 5 % sur Magicarpe vaincu (config `magikarpRodTemplateChance`).
+- Pas de Pokédex complet visé : on n'ajoute rien pour les 77 oubliés, Forgerette, lapis, etc.

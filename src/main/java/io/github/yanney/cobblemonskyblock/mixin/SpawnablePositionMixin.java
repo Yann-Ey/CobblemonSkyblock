@@ -1,7 +1,9 @@
 package io.github.yanney.cobblemonskyblock.mixin;
 
 import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition;
+import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import io.github.yanney.cobblemonskyblock.spawning.AnyBiomeSpawning;
+import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,5 +28,12 @@ public abstract class SpawnablePositionMixin {
         if (biome != null) {
             cir.setReturnValue(biome);
         }
+    }
+
+    /** Pokémon clés plus fréquents dans un monde One Block (voir {@link SpawnBalance}). */
+    @Inject(method = "getWeight", at = @At("RETURN"), cancellable = true)
+    private void cobblemonskyblock$keyPokemon(SpawnDetail detail, CallbackInfoReturnable<Float> cir) {
+        SpawnablePosition self = (SpawnablePosition) (Object) this;
+        cir.setReturnValue(SpawnBalance.adjustWeight(self.getWorld(), detail, cir.getReturnValueF()));
     }
 }
