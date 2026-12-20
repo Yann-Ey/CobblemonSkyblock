@@ -55,6 +55,12 @@ public final class SkyblockConfig {
      */
     public int biomeShuffleTicks = 1200;
 
+    /** Espèces qui remplissent un seau de lave (identifiant Cobblemon, sans « cobblemon: »). */
+    public List<String> lavaPokemon = new ArrayList<>(List.of("slugma", "magcargo"));
+
+    /** Temps de recharge, en secondes, avant qu'un même Pokémon redonne de la lave. */
+    public int lavaCooldownSeconds = 300;
+
     /** @return la configuration chargée */
     public static SkyblockConfig get() {
         return instance;

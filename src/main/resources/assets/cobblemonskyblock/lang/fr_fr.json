@@ -1,3 +1,4 @@
 {
-  "generator.cobblemonskyblock.one_block": "One Block Cobblemon"
+  "generator.cobblemonskyblock.one_block": "One Block Cobblemon",
+  "message.cobblemonskyblock.lava_cooldown": "Ce Pokémon reprend son souffle : encore %s s"
 }
