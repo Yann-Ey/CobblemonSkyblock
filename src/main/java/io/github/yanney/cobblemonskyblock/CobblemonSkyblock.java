@@ -4,6 +4,7 @@ import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import io.github.yanney.cobblemonskyblock.pokemon.LavaMilking;
 import io.github.yanney.cobblemonskyblock.pokemon.RareDrops;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
+import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
 import io.github.yanney.cobblemonskyblock.player.StarterKit;
 import io.github.yanney.cobblemonskyblock.world.NetherArrival;
 import io.github.yanney.cobblemonskyblock.world.StartingIsland;
@@ -54,6 +55,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         LavaMilking.register();
         SpawnBalance.register();
         RareDrops.register();
+        TemplePlacer.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }

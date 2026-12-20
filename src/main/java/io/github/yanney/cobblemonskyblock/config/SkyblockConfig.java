@@ -70,6 +70,21 @@ public final class SkyblockConfig {
             "minecraft:overworld", 25,
             "minecraft:the_nether", 45));
 
+    /** Fichier .nbt du temple, dans config/cobblemonskyblock/ (non fourni : map non redistribuable). */
+    public String templeFile = "temple.nbt";
+
+    /** Distance (en blocs) entre l'île de départ et le centre du temple. */
+    public int templeDistance = 1500;
+
+    /** Hauteur du centre du temple. */
+    public int templeY = 120;
+
+    /** Le temple commence à se construire quand un joueur est à moins de cette distance. */
+    public int templeTriggerRadius = 320;
+
+    /** Blocs du temple posés toutes les 2 ticks (plus bas = plus doux pour les petits PC). */
+    public int templeBlocksPerTick = 8000;
+
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 
