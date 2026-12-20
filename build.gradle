@@ -64,6 +64,8 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     modImplementation "net.fabricmc:fabric-language-kotlin:${project.kotlin_loader_version}"
     modImplementation "maven.modrinth:cobblemon:${project.cobblemon_version}"
+    // Modèles de Deoxys et Heatran (Cobblemon 1.8.4 ne les fournit pas) : chargé en dev pour tester, à mettre dans le modpack.
+    modLocalRuntime "maven.modrinth:complete-cobblemon-collection-myths-and-legends-compat:${project.ccc_version}"
     // Cobblemon 1.8 embarque GraalVM (combats Showdown) dans ses jars imbriqués, que le mode dev ne charge pas :
     // on les ajoute au lancement en dev seulement (rien de plus dans notre jar).
     localRuntime "org.graalvm.sdk:graal-sdk:22.3.0"

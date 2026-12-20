@@ -28,7 +28,7 @@ Inspiré de « ACTUAL Cobblemon One Block » (youtu.be/FZRLeyJqSd0), en plus lon
 - À l'arrivée : **un seul bloc de netherrack** à côté du portail.
 - Tous les Pokémon du Nether peuvent apparaître (tirage parmi tous les biomes du Nether).
 - **Poudre de blaze** (Salamèche, Feunnec, Heatran…) et **perles de l'Ender** (Tarsal, Terhal, Spoink, Neitram…) viennent des drops de base.
-- **Boss du Nether : Heatran** (combat Cobblemon avec barre de boss). ⚠ Cobblemon 1.8.4 a les modèles de Heatran, Deoxys et Rayquaza : pas d'add-on de modèles.
+- **Boss du Nether : Heatran** (combat Cobblemon avec barre de boss). ⚠ Cobblemon 1.8.4 a le modèle de Rayquaza mais **pas** ceux de Heatran et Deoxys (vérifié dans le jar, trouvé par la relecture de Gemini) : add-on **Complete Cobblemon Collection (compat Myths and Legends) 1.8.4** requis dans le modpack. Il n'ajoute pas d'apparition sauvage de Deoxys/Heatran.
 
 ### 3. Le temple céleste
 - Les yeux de l'Ender mènent au **Greek Sky Temple** (map d'Ekenz, 141×163×144, non redistribuable : reste sur le PC, collé par le mod loin dans le vide). Pokémon volant nécessaire.

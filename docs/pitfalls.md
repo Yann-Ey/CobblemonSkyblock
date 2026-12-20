@@ -8,5 +8,8 @@
 - **`SpawnablePosition.biomeHolder`** est un `by lazy` Kotlin : le mixin sur `getBiomeHolder()` marche (vérifié en jeu).
 - **Fonctions Kotlin de Cobblemon depuis Java** : compagnon → `PokemonProperties.Companion.parse(...)` ; paramètres par défaut non générés → les passer tous (`createEntity(level, null)`) ; observables → `subscribe(Priority.NORMAL, e -> { ...; return Unit.INSTANCE; })`.
 - **Ne jamais recompiler pendant qu'un jeu de test tourne** (jar verrouillé sous Windows, crash).
-- **Le faisceau de balise** ne se voit que dans la distance d'affichage du joueur.
 - Noms français des Pokémon : vérifier (ex. Lewsor = Elgyem, Neitram = Beheeyem).
+- **`implemented: true` dans les sources Cobblemon ≠ modèle livré** : Cobblemon 1.8.4 n'a pas de modèle pour Deoxys et Heatran. Toujours vérifier `assets/cobblemon/bedrock/pokemon/models/<n°>_<nom>/` dans le jar. Modèles fournis par Complete Cobblemon Collection.
+- **Faisceau de balise : 256 blocs maximum** (distance de rendu codée en dur dans le jeu). Météorite à 180 blocs de la plateforme.
+- **Un défenseur introuvable n'est pas forcément vaincu** : il peut être dans un chunk déchargé (`areEntitiesLoaded`).
+- **GameTest** : deux tests qui touchent le même état global (portail, météorite) doivent avoir des `batch` différents, sinon ils tournent en même temps et se marchent dessus.
