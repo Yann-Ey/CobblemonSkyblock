@@ -218,6 +218,7 @@ public final class SpacePortal {
                 }
             }
         }
+        Meteorite.generateIfNeeded(space);
         player.setPortalCooldown();
         player.teleportTo(space, 0.5, platform.getY() + 1, 0.5, player.getYRot(), 0F);
         space.playSound(null, platform, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.4F);

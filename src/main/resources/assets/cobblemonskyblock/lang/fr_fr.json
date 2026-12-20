@@ -4,5 +4,6 @@
   "message.cobblemonskyblock.portal_open": "§dLe portail de l'Espace est ouvert.",
   "bossbar.cobblemonskyblock.portal_defense": "Défenseurs du portail : %s",
   "block.cobblemonskyblock.space_portal_frame": "Cadre du portail de l'Espace",
-  "block.cobblemonskyblock.space_portal": "Portail de l'Espace"
+  "block.cobblemonskyblock.space_portal": "Portail de l'Espace",
+  "message.cobblemonskyblock.deoxys": "§5La météorite se fend… Deoxys en jaillit !"
 }

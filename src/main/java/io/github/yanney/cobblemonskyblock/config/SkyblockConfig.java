@@ -103,6 +103,15 @@ public final class SkyblockConfig {
     /** Distance minimale (blocs) entre le joueur et une apparition dans un monde One Block. Cobblemon met 16 : rien n'apparaîtrait sur une petite île. */
     public float minimumSpawnDistance = 0F;
 
+    /** Position et taille de la météorite de Deoxys dans l'Espace (loin de la plateforme d'arrivée). */
+    public int meteoriteX = 0;
+    public int meteoriteY = 110;
+    public int meteoriteZ = 450;
+    public int meteoriteRadius = 11;
+
+    /** Deoxys qui sort de la météorite (propriétés Cobblemon). */
+    public String deoxysProperties = "deoxys level=80";
+
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 

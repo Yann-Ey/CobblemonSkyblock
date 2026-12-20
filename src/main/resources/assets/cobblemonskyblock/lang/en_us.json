@@ -4,5 +4,6 @@
   "message.cobblemonskyblock.portal_open": "§dThe Space portal is open.",
   "bossbar.cobblemonskyblock.portal_defense": "Portal defenders: %s",
   "block.cobblemonskyblock.space_portal_frame": "Space Portal Frame",
-  "block.cobblemonskyblock.space_portal": "Space Portal"
+  "block.cobblemonskyblock.space_portal": "Space Portal",
+  "message.cobblemonskyblock.deoxys": "§5The meteorite cracks open… Deoxys bursts out!"
 }

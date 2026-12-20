@@ -1,5 +1,6 @@
 package io.github.yanney.cobblemonskyblock.command;
 
+import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -14,7 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
  * <ul>
  *   <li>{@code /oneblock temple} : pré-génère le temple avant de lancer la vidéo ;</li>
  *   <li>{@code /oneblock temple tp} : téléporte au-dessus du temple (pour vérifier) ;</li>
- *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld).</li>
+ *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld) ;</li>
+ *   <li>{@code /oneblock faisceau} : allume le faisceau de la météorite (normalement après Méga-Rayquaza).</li>
  * </ul>
  */
 public final class OneBlockCommand {
@@ -46,6 +48,16 @@ public final class OneBlockCommand {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             SpacePortal.build(ctx.getSource().getServer().overworld(), player.blockPosition().offset(0, 0, 4));
                             ctx.getSource().sendSuccess(() -> Component.literal("Portail de l'Espace posé devant toi (test)."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("faisceau").executes(ctx -> {
+                            ServerLevel space = ctx.getSource().getServer().getLevel(SpacePortal.SPACE);
+                            if (space == null) {
+                                ctx.getSource().sendFailure(Component.literal("Pas de dimension Espace dans ce monde."));
+                                return 0;
+                            }
+                            Meteorite.activateBeam(space);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Faisceau de la météorite allumé."), true);
                             return 1;
                         }))));
     }

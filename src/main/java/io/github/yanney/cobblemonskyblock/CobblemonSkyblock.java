@@ -3,6 +3,7 @@ package io.github.yanney.cobblemonskyblock;
 import io.github.yanney.cobblemonskyblock.command.OneBlockCommand;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import io.github.yanney.cobblemonskyblock.registry.ModBlocks;
+import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.pokemon.RareDrops;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
@@ -60,6 +61,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         TemplePlacer.register();
         OneBlockCommand.register();
         SpacePortal.register();
+        Meteorite.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }
