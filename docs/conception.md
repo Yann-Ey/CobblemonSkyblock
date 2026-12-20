@@ -68,4 +68,4 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - Blocs à poser à côté : eau (Carapuce, Coiffeton), fleurs (Apitrini, Flabébé), paratonnerre (Magnéti, Statitik, Posipi), sable sous les pieds (Tiboudet), PC (Porygon), lave/magma (Magby, Griknot), gâteau/canne à sucre (Crèmy).
 - **Pêche** (8 espèces seulement par la pêche, + Barpau en slime chunk) : la Poké Canne demande un modèle de forge introuvable sur l'île → bloqué.
 - **Bloqués** : Galekid/Aron (minerai de fer), Forgerette/Mordudor/Poltchageist (structures), Barpau/Milobellus (pêche).
-- **77 Pokémon normaux sans aucune apparition** (+ tous les légendaires) : Charbi, Skitty, Blizzi, Chenipotte, Pâtachiot, Rocabot, Moufouette, Évoli-like rares… Seulement par évolution, ou jamais.
+- **77 Pokémon normaux sans aucune apparition** (+ tous les légendaires) : Charbi, Skitty, Blizzi, Chenipotte, Rocabot, Moufouette, Pawmi… Seulement par évolution, ou jamais.
