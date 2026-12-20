@@ -38,6 +38,13 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     modImplementation "net.fabricmc:fabric-language-kotlin:${project.kotlin_loader_version}"
     modImplementation "maven.modrinth:cobblemon:${project.cobblemon_version}"
+    // Cobblemon 1.8 embarque GraalVM (combats Showdown) dans ses jars imbriqués, que le mode dev ne charge pas :
+    // on les ajoute au lancement en dev seulement (rien de plus dans notre jar).
+    localRuntime "org.graalvm.sdk:graal-sdk:22.3.0"
+    localRuntime "org.graalvm.js:js:22.3.0"
+    localRuntime "org.graalvm.truffle:truffle-api:22.3.0"
+    localRuntime "org.graalvm.regex:regex:22.3.0"
+    localRuntime "com.ibm.icu:icu4j:71.1"
 }
 
 processResources {
