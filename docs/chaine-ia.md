@@ -6,7 +6,7 @@
 Idée / vidéo US ──► Claude : fiche du mod + découpage en issues
                          │
                          ▼
-        Gemini CLI (ton PC, abonnement) : code une issue ──► PR
+        Gemini via agy (ton PC, abonnement) : code une issue ──► PR
                          │
                          ▼
      CI GitHub : compile ──► Claude : relecture stricte, corrections, tests
@@ -22,13 +22,13 @@ Idée / vidéo US ──► Claude : fiche du mod + découpage en issues
 ## Installation (une seule fois, sur ton PC Windows)
 
 1. **Node.js 20+** : https://nodejs.org (version LTS).
-2. **Gemini CLI** : dans PowerShell, `npm install -g @google/gemini-cli`, puis lance `gemini` une fois et choisis **« Login with Google »** avec le compte de ton abonnement étudiant. Pas de clé API : c'est ton abonnement qui paie.
+2. **Antigravity CLI (`agy`)** : depuis fin 2026, Google a coupé la connexion des comptes perso à Gemini CLI et l'a remplacé par Antigravity CLI. Dans PowerShell : `irm https://antigravity.google/cli/install.ps1 | iex`, nouveau terminal, puis `agy login` avec le compte de ton abonnement. Pas de clé API : c'est ton abonnement qui paie (quota renouvelé toutes les 5 h, plafond hebdomadaire).
 3. **GitHub CLI** : `winget install GitHub.cli`, puis `gh auth login`.
 4. **Git** configuré (`git config --global user.name` / `user.email`).
 5. **Java 21** pour compiler en local (sinon la CI GitHub compile quand même).
 6. Optionnel : `npm install -g mcmodding-mcp` puis `npx mcmodding-mcp manage` (docs Fabric + mappings pour que Gemini n'invente pas d'API). Blockbench ouvert avec le plugin MCP pour les modèles.
 
-Les serveurs MCP de Gemini sont déclarés dans `.gemini/settings.json`.
+Les serveurs MCP d'agy s'ajoutent avec `agy mcp add` (ils sont stockés dans `~/.gemini/config/mcp_config.json`). `agy` lit `GEMINI.md` à la racine du dépôt.
 
 ## Utilisation
 
@@ -39,5 +39,5 @@ Les serveurs MCP de Gemini sont déclarés dans `.gemini/settings.json`.
 
 ## Analyse de vidéos
 
-- **Gemini** regarde directement une vidéo YouTube publique (colle le lien dans l'app Gemini ou dans Gemini CLI) : gratuit avec ton abonnement. Bon pour un premier résumé.
+- **Gemini** regarde directement une vidéo YouTube publique (colle le lien dans l'app Gemini) : gratuit avec ton abonnement. Bon pour un premier résumé.
 - **Claude** peut aussi regarder une vidéo YouTube (outil vidIQ, 25 crédits par vidéo) pour vérifier et produire la fiche du mod : mécaniques, objets, interfaces, règles, ce qu'on peut améliorer.

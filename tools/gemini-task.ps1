@@ -1,18 +1,18 @@
 <#
 .SYNOPSIS
-  Fait coder une issue GitHub par Gemini CLI, puis ouvre la PR que Claude relira.
+  Fait coder une issue GitHub par Gemini (Antigravity CLI « agy »), puis ouvre la PR que Claude relira.
 
 .DESCRIPTION
   Étapes :
     1. Crée une branche propre gemini/issue-<N> à partir de main.
-    2. Donne à Gemini CLI le texte de l'issue + les règles de GEMINI.md.
+    2. Donne à Gemini (agy) le texte de l'issue + les règles de GEMINI.md.
     3. Vérifie que Gemini a bien fait un commit.
     4. Pousse la branche et ouvre une PR « Closes #<N> ».
   Gemini utilise ton compte Google (abonnement) : aucune clé API n'est nécessaire.
 
 .EXAMPLE
   .\tools\gemini-task.ps1 -Issue 42
-  .\tools\gemini-task.ps1 -Issue 42 -Model gemini-2.5-pro
+  .\tools\gemini-task.ps1 -Issue 42 -Model <nom affiché par agy models>
 #>
 param(
     [Parameter(Mandatory = $true)][int]$Issue,
@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Vérifie que les trois outils nécessaires sont installés avant de toucher au dépôt.
-foreach ($tool in @("git", "gh", "gemini")) {
+foreach ($tool in @("git", "gh", "agy")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
         throw "Outil manquant : $tool. Voir docs/chaine-ia.md (Installation)."
     }
@@ -55,9 +55,10 @@ Ne pousse pas et n'ouvre pas de PR.
 "@
 
 $before = git rev-parse HEAD
-$geminiArgs = @("-p", $prompt, "--yolo")
+# --dangerously-skip-permissions : Gemini travaille seul sur une branche jetable, tout est relu ensuite.
+$geminiArgs = @("-p", $prompt, "--dangerously-skip-permissions")
 if ($Model) { $geminiArgs += @("-m", $Model) }
-gemini @geminiArgs
+agy @geminiArgs
 
 # Si Gemini a modifié des fichiers sans commiter, on commite à sa place pour ne rien perdre.
 if (git status --porcelain) {
@@ -73,7 +74,7 @@ git push -u origin $branch
 $body = @"
 Closes #$Issue
 
-Code écrit par **Gemini CLI**, à relire par **Claude** avant fusion.
+Code écrit par **Gemini (Antigravity CLI)**, à relire par **Claude** avant fusion.
 
 $(git log -1 --format=%b)
 "@
