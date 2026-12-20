@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Fait coder une issue GitHub par Gemini (Antigravity CLI « agy »), puis ouvre la PR que Claude relira.
 
@@ -20,6 +20,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# Windows PowerShell 5.1 casse les accents par défaut : on force l'UTF-8 pour Gemini, git et gh.
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Vérifie que les trois outils nécessaires sont installés avant de toucher au dépôt.
 foreach ($tool in @("git", "gh", "agy")) {
