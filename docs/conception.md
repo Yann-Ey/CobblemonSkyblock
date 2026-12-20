@@ -76,3 +76,10 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - Galekid : apparition normale ajoutée sans minerai de fer (spawn_pool_world/aron.json).
 - Modèle de Poké Canne : 5 % sur Magicarpe vaincu (config `magikarpRodTemplateChance`).
 - Pas de Pokédex complet visé : on n'ajoute rien pour les 77 oubliés, Forgerette, lapis, etc.
+
+## Validé par Yann (2026-12-20, soir)
+- Temple à 1 500 blocs, Y 120, posé par paquets ; **pré-génération** avant le tournage avec `/oneblock temple` (`/oneblock temple tp` pour vérifier). Fichier : `config/cobblemonskyblock/temple.nbt`.
+- Portail de l'Espace : cadre violet/améthyste + surface noire étoilée, activé avec les yeux de l'Ender.
+- Espace : ciel noir étoilé, plateforme d'arrivée (end stone + purpur).
+- Météorite : boule générée (obsidienne pleureuse, améthyste, magma), contour violet lumineux, particules, balise vanilla + verre violet pour le faisceau. Deoxys sort quand on casse le cristal violet au cœur (combat + barre de boss, capturable).
+- Heatran sort d'une flaque de lave dans le Nether (déclencheur exact à définir : taille de l'île du Nether).

@@ -1,5 +1,6 @@
 package io.github.yanney.cobblemonskyblock;
 
+import io.github.yanney.cobblemonskyblock.command.OneBlockCommand;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import io.github.yanney.cobblemonskyblock.pokemon.LavaMilking;
 import io.github.yanney.cobblemonskyblock.pokemon.RareDrops;
@@ -56,6 +57,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         SpawnBalance.register();
         RareDrops.register();
         TemplePlacer.register();
+        OneBlockCommand.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }

@@ -51,6 +51,8 @@ public final class TemplePlacer {
     private static BlockState[] palette;
     private static int sizeX, sizeY, sizeZ;
     private static boolean loadFailed;
+    /** Mis à vrai par {@code /oneblock temple} : construit le temple tout de suite, sans attendre un joueur. */
+    private static boolean forced;
 
     private TemplePlacer() {}
 
@@ -61,6 +63,7 @@ public final class TemplePlacer {
             paletteIndexes = null;
             palette = null;
             loadFailed = false;
+            forced = false;
         });
         ServerTickEvents.END_SERVER_TICK.register(TemplePlacer::tick);
     }
@@ -72,6 +75,24 @@ public final class TemplePlacer {
         }
         TempleState state = state(level);
         return state.hasOrigin ? state.center : null;
+    }
+
+    /**
+     * Lance la construction immédiate du temple (pré-génération avant le tournage).
+     *
+     * @return un message pour le joueur
+     */
+    public static String forceBuild(ServerLevel overworld) {
+        if (!(overworld.getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
+            return "Ce monde n'est pas un monde One Block.";
+        }
+        TempleState state = state(overworld);
+        if (state.done) {
+            return "Le temple est déjà construit en " + state.center.toShortString() + ".";
+        }
+        loadFailed = false;
+        forced = true;
+        return "Construction du temple lancée en " + state.center.toShortString() + " (quelques secondes).";
     }
 
     private static TempleState state(ServerLevel overworld) {
@@ -104,14 +125,15 @@ public final class TemplePlacer {
             return;
         }
         TempleState state = state(overworld);
-        if (!state.hasOrigin || state.done || loadFailed || !playerNear(overworld, state.center)) {
+        if (!state.hasOrigin || state.done || loadFailed || !(forced || playerNear(overworld, state.center))) {
             return;
         }
         if (packedPositions == null && !load(overworld)) {
             return;
         }
         BlockPos origin = state.center.offset(-sizeX / 2, -sizeY / 2, -sizeZ / 2);
-        int budget = SkyblockConfig.get().templeBlocksPerTick;
+        // Pré-génération demandée : on va 4 fois plus vite (personne n'est encore en train de jouer).
+        int budget = SkyblockConfig.get().templeBlocksPerTick * (forced ? 4 : 1);
         int end = Math.min(packedPositions.length, state.progress + budget);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = state.progress; i < end; i++) {
@@ -122,6 +144,7 @@ public final class TemplePlacer {
         state.progress = end;
         if (end >= packedPositions.length) {
             state.done = true;
+            forced = false;
             CobblemonSkyblock.LOGGER.info("Temple terminé ({} blocs)", packedPositions.length);
             packedPositions = null;
             paletteIndexes = null;
