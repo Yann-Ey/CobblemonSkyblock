@@ -98,6 +98,20 @@ public final class TemplePlacer {
     }
 
     /** Le temple est-il entièrement posé ? (vérification avant tournage) */
+    /**
+     * Replace le portail dans une salle du temple déjà construit (mondes faits avant ce changement).
+     * Sans bornes enregistrées, on cherche dans un cube de 160 blocs autour du centre.
+     */
+    public static BlockPos relocatePortal(ServerLevel overworld) {
+        TempleState state = state(overworld);
+        if (!state.done) {
+            return null;
+        }
+        BlockPos min = state.min != null ? state.min : state.center.offset(-80, -60, -80);
+        BlockPos max = state.max != null ? state.max : state.center.offset(80, 60, 80);
+        return SpacePortal.buildInside(overworld, min, max, state.center);
+    }
+
     public static boolean isDone(ServerLevel overworld) {
         return state(overworld).done;
     }
@@ -162,8 +176,10 @@ public final class TemplePlacer {
             state.done = true;
             forced = false;
             CobblemonSkyblock.LOGGER.info("Temple terminé ({} blocs)", packedPositions.length);
-            // Le portail de l'Espace se pose au sommet de la colonne centrale du temple.
-            SpacePortal.buildOnTop(overworld, state.center, origin.getY() + sizeY + 1);
+            // Le portail de l'Espace se pose dans la plus grande salle du temple (sinon au sommet).
+            state.min = origin;
+            state.max = origin.offset(sizeX - 1, sizeY - 1, sizeZ - 1);
+            SpacePortal.buildInside(overworld, state.min, state.max, state.center);
             packedPositions = null;
             paletteIndexes = null;
             palette = null;
@@ -279,6 +295,8 @@ public final class TemplePlacer {
         BlockPos center = BlockPos.ZERO;
         int progress;
         boolean done;
+        BlockPos min;
+        BlockPos max;
 
         static TempleState load(CompoundTag tag, HolderLookup.Provider registries) {
             TempleState state = new TempleState();
@@ -286,6 +304,10 @@ public final class TemplePlacer {
             state.center = BlockPos.of(tag.getLong("center"));
             state.progress = tag.getInt("progress");
             state.done = tag.getBoolean("done");
+            if (tag.contains("min")) {
+                state.min = BlockPos.of(tag.getLong("min"));
+                state.max = BlockPos.of(tag.getLong("max"));
+            }
             return state;
         }
 
@@ -295,6 +317,10 @@ public final class TemplePlacer {
             tag.putLong("center", center.asLong());
             tag.putInt("progress", progress);
             tag.putBoolean("done", done);
+            if (min != null) {
+                tag.putLong("min", min.asLong());
+                tag.putLong("max", max.asLong());
+            }
             return tag;
         }
     }

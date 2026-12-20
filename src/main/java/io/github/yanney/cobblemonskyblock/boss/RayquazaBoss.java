@@ -150,21 +150,46 @@ public final class RayquazaBoss {
         CobblemonSkyblock.LOGGER.info("Rayquaza est apparu en {}", spot);
     }
 
-    /** Centre de l'arène de Rayquaza : un îlot flottant de 11x11 à 24 blocs devant la plateforme d'arrivée. */
+    /** Centre de l'arène de Rayquaza : un îlot flottant à 24 blocs devant la plateforme d'arrivée, relié par un pont. */
     private static BlockPos arenaCenter() {
         return new BlockPos(0, SkyblockConfig.get().spacePlatformY, 24);
     }
 
+    private static final int ARENA_RADIUS = 8;
+
     private static BlockPos buildArena(ServerLevel space) {
         BlockPos center = arenaCenter();
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
-                if (dx * dx + dz * dz > 30) {
+        int r2 = ARENA_RADIUS * ARENA_RADIUS;
+        for (int dx = -ARENA_RADIUS; dx <= ARENA_RADIUS; dx++) {
+            for (int dz = -ARENA_RADIUS; dz <= ARENA_RADIUS; dz++) {
+                int d = dx * dx + dz * dz;
+                if (d > r2 + ARENA_RADIUS) {
                     continue; // îlot arrondi
                 }
-                boolean edge = dx * dx + dz * dz > 20;
+                boolean edge = d > (ARENA_RADIUS - 1) * (ARENA_RADIUS - 1);
                 space.setBlock(center.offset(dx, 0, dz),
                         (edge ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS).defaultBlockState(), Block.UPDATE_CLIENTS);
+                // Rebord d'un bloc : on ne tombe pas en reculant pendant le combat.
+                if (edge) {
+                    space.setBlock(center.offset(dx, 1, dz), Blocks.PURPUR_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        // Pont de 3 blocs entre la plateforme d'arrivée (bord en z = 3) et l'arène, avec des bords en dalles.
+        int arenaNear = center.getZ() - ARENA_RADIUS;
+        for (int z = 4; z <= arenaNear; z++) {
+            for (int x = -2; x <= 2; x++) {
+                BlockPos p = new BlockPos(x, center.getY(), z);
+                boolean side = Math.abs(x) == 2;
+                space.setBlock(p, (side ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS).defaultBlockState(), Block.UPDATE_CLIENTS);
+                space.setBlock(p.above(), side ? Blocks.PURPUR_SLAB.defaultBlockState() : Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
+        // Ouverture du rebord de l'arène au bout du pont.
+        for (int x = -1; x <= 1; x++) {
+            for (int z = arenaNear; z <= arenaNear + 2; z++) {
+                space.setBlock(new BlockPos(x, center.getY() + 1, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
         return center;

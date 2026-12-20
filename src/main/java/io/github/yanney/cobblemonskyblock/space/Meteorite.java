@@ -107,20 +107,41 @@ public final class Meteorite {
                 }
             }
         }
-        // Cœur : une petite cavité, le cristal au centre, et une fissure vers le haut pour y accéder.
-        for (int x = -2; x <= 2; x++) {
-            for (int y = -1; y <= 2; y++) {
-                for (int z = -2; z <= 2; z++) {
+        // Cœur : une grande grotte (arène du combat contre Deoxys), sol plat d'obsidienne pleureuse,
+        // et un tunnel côté plateforme (vers -Z) pour y entrer en volant.
+        int hall = config.meteoriteHallRadius;
+        int hallHeight = Math.max(6, hall * 2 / 3);
+        for (int x = -hall; x <= hall; x++) {
+            for (int z = -hall; z <= hall; z++) {
+                double h = (x * x + z * z) / (double) (hall * hall);
+                if (h > 1) {
+                    continue;
+                }
+                int ceiling = (int) Math.round(hallHeight * Math.sqrt(1 - h)) + 2;
+                for (int y = 0; y <= ceiling; y++) {
+                    space.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                // Sol : surtout de l'obsidienne pleureuse (lumineuse) et quelques blocs d'améthyste.
+                space.setBlock(center.offset(x, -1, z), random.nextFloat() < 0.15F
+                        ? Blocks.AMETHYST_BLOCK.defaultBlockState() : Blocks.CRYING_OBSIDIAN.defaultBlockState(), Block.UPDATE_CLIENTS);
+                // Grappes d'améthyste au plafond (lumière violette).
+                if (random.nextFloat() < 0.08F) {
+                    space.setBlock(center.offset(x, ceiling, z), Blocks.AMETHYST_CLUSTER.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.AmethystClusterBlock.FACING, net.minecraft.core.Direction.DOWN),
+                            Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        for (int z = -hall; z >= -radius - 3; z--) {
+            for (int x = -2; x <= 2; x++) {
+                for (int y = 0; y <= 3; y++) {
                     space.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
         }
-        for (int y = 3; y <= radius + 2; y++) {
-            space.setBlock(center.offset(2, y, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            space.setBlock(center.offset(2, y, 1), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-        space.setBlock(center, Blocks.AMETHYST_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+        // Le cristal sur un petit socle au centre de la grotte.
         space.setBlock(center.below(), Blocks.CRYING_OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+        space.setBlock(center, Blocks.AMETHYST_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         s.center = center;
         s.generated = true;
         s.setDirty();
@@ -153,14 +174,14 @@ public final class Meteorite {
             return;
         }
         // 9 balises en carré (3x3) sur une couche de fer 5x5 : un faisceau 3 fois plus large, visible de la plateforme.
-        // Elles sont à côté de la cavité (pas sous le cristal, qui bloquerait le faisceau).
-        BlockPos beacon = s.center.offset(0, -4, -4);
+        // Sous le sol de la grotte, au fond (côté opposé au tunnel) : le faisceau traverse la grotte, visible de l'intérieur.
+        BlockPos beacon = s.center.offset(0, -3, Math.max(4, SkyblockConfig.get().meteoriteHallRadius - 4));
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 space.setBlock(beacon.offset(x, -1, z), Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
-        int top = SkyblockConfig.get().meteoriteRadius + 8;
+        int top = SkyblockConfig.get().meteoriteRadius + 10;
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 BlockPos b = beacon.offset(x, 0, z);

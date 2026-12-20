@@ -42,5 +42,7 @@
   "message.cobblemonskyblock.rayquaza": "§aA roar tears through the silence of Space… Rayquaza descends towards you!",
   "message.cobblemonskyblock.rayquaza_mega": "§aRayquaza Mega Evolves!",
   "message.cobblemonskyblock.beam_rises": "§5In the distance, a purple beam rises through Space…",
-  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza"
+  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza",
+  "command.cobblemonskyblock.no_hall": "Temple not finished, or no hall big enough: the portal stays on top.",
+  "command.cobblemonskyblock.portal_moved": "Space portal moved inside the temple (%s %s %s)."
 }

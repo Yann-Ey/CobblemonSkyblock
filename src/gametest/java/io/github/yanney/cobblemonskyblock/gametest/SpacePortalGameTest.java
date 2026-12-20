@@ -73,4 +73,44 @@ public class SpacePortalGameTest implements FabricGameTest {
         defenders.forEach(entity -> entity.remove(Entity.RemovalReason.KILLED));
         helper.succeedWhen(() -> helper.assertBlockPresent(ModBlocks.SPACE_PORTAL, center));
     }
+
+    /** Le portail se pose dans une salle couverte, pas sur une terrasse à ciel ouvert. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "portail_salle")
+    public void portalGoesInsideACoveredHall(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos min = helper.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos max = helper.absolutePos(new BlockPos(8, 9, 8));
+        // Une terrasse sans toit : refusée.
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        BlockPos wrong = SpacePortal.findHall(level, min, max, min);
+        if (wrong != null) {
+            StringBuilder above = new StringBuilder();
+            for (int y = 1; y <= 9; y++) {
+                above.append(y).append('=').append(level.getBlockState(wrong.above(y)).getBlock()).append(' ');
+            }
+            helper.fail("Une terrasse sans toit a été choisie : " + helper.relativePos(wrong) + " " + above);
+            return;
+        }
+        // Avec un toit : c'est une salle, le portail va au centre, posé sur le sol.
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, 8, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        BlockPos floor = SpacePortal.findHall(level, min, max, helper.absolutePos(new BlockPos(4, 1, 4)));
+        if (floor == null) {
+            helper.fail("Aucune salle trouvée sous le toit");
+            return;
+        }
+        BlockPos rel = helper.relativePos(floor);
+        if (rel.getY() != 1) {
+            helper.fail("Portail pas posé sur le sol de la salle : " + rel);
+            return;
+        }
+        helper.succeed();
+    }
 }

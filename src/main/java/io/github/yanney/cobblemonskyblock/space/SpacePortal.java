@@ -118,6 +118,120 @@ public final class SpacePortal {
         build(level, center);
     }
 
+    /**
+     * Pose le portail DANS le temple : cherche la plus grande salle couverte (sol plein 5x5, 5 blocs d'air
+     * au-dessus, un toit au-dessus), la plus proche du centre. Si aucune salle ne convient, retombe sur le sommet.
+     */
+    public static BlockPos buildInside(ServerLevel level, BlockPos min, BlockPos max, BlockPos preferred) {
+        BlockPos floor = findHall(level, min, max, preferred);
+        if (floor == null) {
+            CobblemonSkyblock.LOGGER.warn("Aucune salle assez grande dans le temple : portail posé au sommet");
+            buildOnTop(level, preferred, max.getY() + 1);
+            return null;
+        }
+        removeExisting(level);
+        build(level, floor.above());
+        return floor.above();
+    }
+
+    /** Recherche de la salle (une seule fois, à la fin du temple : quelques centaines de milliers de tests). */
+    public static BlockPos findHall(ServerLevel level, BlockPos min, BlockPos max, BlockPos preferred) {
+        BlockPos best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = min.getX() + 3; x <= max.getX() - 3; x += 2) {
+            for (int z = min.getZ() + 3; z <= max.getZ() - 3; z += 2) {
+                for (int y = max.getY() - 6; y >= min.getY(); y--) {
+                    pos.set(x, y, z);
+                    if (!isFloor(level, pos) || !level.getBlockState(pos.above()).isAir()) {
+                        continue;
+                    }
+                    BlockPos floor = pos.immutable();
+                    if (!fitsPortal(level, floor) || !hasRoof(level, floor, max.getY())) {
+                        continue;
+                    }
+                    double score = openSpace(level, floor) - Math.sqrt(floor.distSqr(preferred)) * 0.5;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = floor;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean isFloor(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).isFaceSturdy(level, pos, net.minecraft.core.Direction.UP);
+    }
+
+    /** Sol plein 5x5 et 5 blocs d'air au-dessus (cadres + place pour marcher autour). */
+    private static boolean fitsPortal(ServerLevel level, BlockPos floor) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (!isFloor(level, floor.offset(dx, 0, dz))) {
+                    return false;
+                }
+                for (int dy = 1; dy <= 5; dy++) {
+                    if (!level.getBlockState(floor.offset(dx, dy, dz)).isAir()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Couvert : un bloc plein au-dessus du centre et des 4 coins (sinon c'est une terrasse). */
+    private static boolean hasRoof(ServerLevel level, BlockPos floor, int maxY) {
+        int[][] points = {{0, 0}, {-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+        for (int[] p : points) {
+            boolean roof = false;
+            for (int y = floor.getY() + 6; y <= Math.min(maxY, floor.getY() + 40) && !roof; y++) {
+                net.minecraft.world.level.block.state.BlockState above =
+                        level.getBlockState(new BlockPos(floor.getX() + p[0], y, floor.getZ() + p[1]));
+                roof = !above.isAir() && !above.is(Blocks.BARRIER); // une barrière invisible n'est pas un toit
+            }
+            if (!roof) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Air autour (11x8x11, un bloc sur deux) : plus la salle est grande, plus le score est haut. */
+    private static int openSpace(ServerLevel level, BlockPos floor) {
+        int air = 0;
+        for (int dx = -5; dx <= 5; dx += 2) {
+            for (int dz = -5; dz <= 5; dz += 2) {
+                for (int dy = 1; dy <= 8; dy += 2) {
+                    if (level.getBlockState(floor.offset(dx, dy, dz)).isAir()) {
+                        air++;
+                    }
+                }
+            }
+        }
+        return air;
+    }
+
+    /** Enlève un ancien portail (pour le déplacer). */
+    public static void removeExisting(ServerLevel level) {
+        PortalState state = state(level.getServer().overworld());
+        if (!state.hasPortal) {
+            return;
+        }
+        for (BlockPos pos : framePositions(state.center)) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setBlock(state.center.offset(dx, 0, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        state.hasPortal = false;
+        state.setDirty();
+    }
+
     static void onEyePlaced(ServerLevel level, BlockPos framePos, Player player) {
         PortalState state = state(level.getServer().overworld());
         if (!state.hasPortal || level != level.getServer().overworld() || state.open || !state.defenders.isEmpty()) {

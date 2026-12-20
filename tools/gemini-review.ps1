@@ -67,9 +67,17 @@ Sections, dans cet ordre :
 Si une section est vide, écris « Rien. ». Ne flatte pas.
 "@
 
-# Mode « plan » : Gemini lit et réfléchit mais n'écrit rien et ne lance aucune commande.
+# Mode « plan » : Gemini lit et réfléchit mais n'écrit rien. Seules des commandes de LECTURE sont permises
+# (sans elles, agy s'arrête net : « a tool required the "command" permission… auto-denied »).
 $settingsFile = Join-Path $env:TEMP "agy-review-$Pr.json"
-@{ permissions = @{ allow = @("read_file($root)", "mcp(minecraft-modding/*)", "mcp(mcmodding/*)", "mcp(context7/*)", "mcp(modrinth/*)") } } |
+@{ permissions = @{
+        allow = @("read_file($root)",
+            "command(regex:git +(diff|log|show|status|blame|ls-files|grep|rev-parse)( .*)?)",
+            "command(regex:(ls|dir|cat|type|findstr|rg|Get-ChildItem|Get-Content|Select-String)( .*)?)",
+            "mcp(minecraft-modding/*)", "mcp(mcmodding/*)", "mcp(context7/*)", "mcp(modrinth/*)")
+        deny = @("command(regex:git +(push|commit|checkout|reset|clean|merge|rebase).*)", "command(regex:gh .*)",
+            "command(regex:.*(>|Remove-Item|rm |del |Set-Content|Out-File).*)")
+    } } |
     ConvertTo-Json -Depth 5 | Set-Content -Path $settingsFile -Encoding UTF8
 $geminiArgs = @("-p", $prompt, "--mode", "plan", "--settings", $settingsFile)
 if ($Model) { $geminiArgs += @("--model", $Model) }

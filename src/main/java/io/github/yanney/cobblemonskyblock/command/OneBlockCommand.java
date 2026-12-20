@@ -25,6 +25,7 @@ import java.util.function.Function;
  * Commandes opérateur de préparation, de test et de tournage :
  * <ul>
  *   <li>{@code /oneblock temple} et {@code /oneblock temple tp} : pré-génération du temple avant la vidéo ;</li>
+ *   <li>{@code /oneblock temple portail} : replace le portail dans la plus grande salle du temple ;</li>
  *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld seulement) ;</li>
  *   <li>{@code /oneblock faisceau} : allume le faisceau de la météorite ;</li>
  *   <li>{@code /oneblock preflight} : vérifications avant d'appuyer sur « enregistrer » ;</li>
@@ -45,6 +46,15 @@ public final class OneBlockCommand {
                                     ctx.getSource().sendSuccess(() -> message, true);
                                     return 1;
                                 })
+                                .then(Commands.literal("portail").executes(ctx -> {
+                                    BlockPos at = TemplePlacer.relocatePortal(ctx.getSource().getServer().overworld());
+                                    if (at == null) {
+                                        return fail(ctx, "command.cobblemonskyblock.no_hall");
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                                            "command.cobblemonskyblock.portal_moved", at.getX(), at.getY(), at.getZ()), true);
+                                    return 1;
+                                }))
                                 .then(Commands.literal("tp").executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     ServerLevel overworld = ctx.getSource().getServer().overworld();

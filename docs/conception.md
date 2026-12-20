@@ -83,3 +83,8 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - Espace : ciel noir étoilé, plateforme d'arrivée (end stone + purpur).
 - Météorite : boule générée (obsidienne pleureuse, améthyste, magma), contour violet lumineux, particules, balise vanilla + verre violet pour le faisceau. Deoxys sort quand on casse le cristal violet au cœur (combat + barre de boss, capturable).
 - Heatran sort d'une flaque de lave dans le Nether. **Déclencheur choisi par Yann (21/12)** : quand il est dans le Nether avec les 12 yeux de l'Ender sur lui (tout pour l'Espace), un bassin de lave se creuse près de lui → 5 s de bouillonnement → Heatran niv. 50 (config `heatranEnderEyes`, `heatranProperties`, `heatranEmergeTicks`).
+
+## Retours de Yann sur les captures (2026-12-21, 00:28)
+- Portail de l'Espace **dans** le temple, plus au sommet : le mod cherche la plus grande salle couverte (sol 5x5, 5 blocs d'air, toit) près du centre. `/oneblock temple portail` le déplace dans un monde déjà fait. Si aucune salle ne convient : sommet, comme avant.
+- Météorite agrandie (rayon 22 au lieu de 11) avec une **grotte intérieure** de 12 blocs de rayon pour le combat contre Deoxys : sol d'obsidienne pleureuse, grappes d'améthyste au plafond, tunnel d'entrée côté plateforme, faisceau qui traverse la grotte.
+- Arène de Rayquaza reliée à la plateforme par un pont de 3 blocs, plus grande (rayon 8) et avec un rebord (on ne tombe plus en reculant).

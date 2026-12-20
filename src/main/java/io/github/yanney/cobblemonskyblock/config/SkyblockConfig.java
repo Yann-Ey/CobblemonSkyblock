@@ -108,7 +108,9 @@ public final class SkyblockConfig {
     public int meteoriteY = 110;
     /** À moins de 256 blocs de la plateforme : au-delà, le faisceau de balise n'est plus dessiné par le jeu. */
     public int meteoriteZ = 110;
-    public int meteoriteRadius = 11;
+    public int meteoriteRadius = 22;
+    /** Rayon de la grotte intérieure, où se fait le combat contre Deoxys. */
+    public int meteoriteHallRadius = 12;
 
     /** Deoxys qui sort de la météorite (propriétés Cobblemon). */
     public String deoxysProperties = "deoxys level=80";
@@ -141,7 +143,7 @@ public final class SkyblockConfig {
 
     /** Version du fichier, pour corriger les anciennes valeurs par défaut lors d'une mise à jour. */
     public int configVersion = 0;
-    private static final int CURRENT_VERSION = 3;
+    private static final int CURRENT_VERSION = 4;
 
     public static SkyblockConfig get() {
         return instance;
@@ -170,6 +172,9 @@ public final class SkyblockConfig {
         }
         if (config.configVersion < 3 && (config.meteoriteZ == 180 || config.meteoriteZ == 450)) {
             config.meteoriteZ = 110; // v3 : faisceau trop fin à 180 blocs, invisible depuis la plateforme
+        }
+        if (config.configVersion < 4 && config.meteoriteRadius == 11) {
+            config.meteoriteRadius = 22; // v4 : météorite trop petite pour le combat, grotte intérieure
         }
         config.configVersion = CURRENT_VERSION;
     }

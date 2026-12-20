@@ -42,5 +42,7 @@
   "message.cobblemonskyblock.rayquaza": "§aUn rugissement déchire le silence de l'Espace… Rayquaza descend vers toi !",
   "message.cobblemonskyblock.rayquaza_mega": "§aRayquaza méga-évolue !",
   "message.cobblemonskyblock.beam_rises": "§5Au loin, un faisceau violet s'élève dans l'Espace…",
-  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza"
+  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza",
+  "command.cobblemonskyblock.no_hall": "Temple pas fini, ou aucune salle assez grande : le portail reste au sommet.",
+  "command.cobblemonskyblock.portal_moved": "Portail de l'Espace déplacé dans le temple (%s %s %s)."
 }
