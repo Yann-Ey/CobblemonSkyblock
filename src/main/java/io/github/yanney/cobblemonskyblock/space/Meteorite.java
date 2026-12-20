@@ -152,23 +152,29 @@ public final class Meteorite {
         if (s.beamOn) {
             return;
         }
-        // La balise est à côté de la cavité (pas sous le cristal, qui bloquerait le faisceau).
-        BlockPos beacon = s.center.offset(0, -4, -3);
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
+        // 9 balises en carré (3x3) sur une couche de fer 5x5 : un faisceau 3 fois plus large, visible de la plateforme.
+        // Elles sont à côté de la cavité (pas sous le cristal, qui bloquerait le faisceau).
+        BlockPos beacon = s.center.offset(0, -4, -4);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
                 space.setBlock(beacon.offset(x, -1, z), Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
-        space.setBlock(beacon, Blocks.BEACON.defaultBlockState(), Block.UPDATE_ALL);
-        // Tous les blocs pleins au-dessus deviennent du verre violet : le faisceau sort teinté de violet.
-        for (int y = 1; y <= SkyblockConfig.get().meteoriteRadius + 6; y++) {
-            BlockPos glass = beacon.above(y);
-            if (!space.getBlockState(glass).isAir()) {
-                space.setBlock(glass, Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
+        int top = SkyblockConfig.get().meteoriteRadius + 8;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                BlockPos b = beacon.offset(x, 0, z);
+                space.setBlock(b, Blocks.BEACON.defaultBlockState(), Block.UPDATE_ALL);
+                // Tous les blocs pleins au-dessus deviennent du verre violet : le faisceau sort teinté de violet.
+                for (int y = 2; y <= top; y++) {
+                    if (!space.getBlockState(b.above(y)).isAir()) {
+                        space.setBlock(b.above(y), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+                // Au moins un verre violet pour colorer le faisceau, même si la colonne était vide.
+                space.setBlock(b.above(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
-        // Au moins un verre violet pour colorer le faisceau, même si la colonne était vide.
-        space.setBlock(beacon.above(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
         s.beamOn = true;
         s.setDirty();
     }

@@ -6,7 +6,10 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.entity.pokemon.PokemonBehaviourFlag;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
@@ -105,6 +108,13 @@ public final class RayquazaBoss {
             BAR.update(space, () -> s.rayquazaId);
             // K.O. ou disparu alors que la zone est chargée : on ne bloque pas la suite de l'aventure.
             if (space.getEntity(s.rayquazaId) instanceof PokemonEntity rayquaza) {
+                // Tombé dans le vide (il a cessé de voler) : on le remet au-dessus de son arène.
+                if (rayquaza.getY() < SkyblockConfig.get().spacePlatformY - 30 && !rayquaza.isBattling()) {
+                    BlockPos back = arenaCenter().above(6);
+                    rayquaza.teleportTo(back.getX() + 0.5, back.getY(), back.getZ() + 0.5);
+                    rayquaza.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                    rayquaza.setBehaviourFlag(PokemonBehaviourFlag.FLYING, true);
+                }
                 s.lastPos = rayquaza.blockPosition();
                 if (rayquaza.getPokemon().isFainted() || !rayquaza.isAlive()) {
                     finish(server, s);
@@ -117,10 +127,13 @@ public final class RayquazaBoss {
 
     private static void appear(ServerLevel space, RayquazaState s) {
         SkyblockConfig config = SkyblockConfig.get();
-        BlockPos spot = new BlockPos(0, config.spacePlatformY + 12, 24);
+        BlockPos arena = buildArena(space);
+        BlockPos spot = arena.above(6);
         PokemonEntity rayquaza = PokemonProperties.Companion.parse(config.rayquazaProperties).createEntity(space, null);
         rayquaza.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 180F, 0F);
         rayquaza.setPersistenceRequired();
+        // Il vole dès son arrivée ; s'il se pose, c'est sur l'arène (jamais dans le vide).
+        rayquaza.setBehaviourFlag(PokemonBehaviourFlag.FLYING, true);
         if (!space.addFreshEntity(rayquaza)) {
             return;
         }
@@ -135,6 +148,26 @@ public final class RayquazaBoss {
             p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza"));
         }
         CobblemonSkyblock.LOGGER.info("Rayquaza est apparu en {}", spot);
+    }
+
+    /** Centre de l'arène de Rayquaza : un îlot flottant de 11x11 à 24 blocs devant la plateforme d'arrivée. */
+    private static BlockPos arenaCenter() {
+        return new BlockPos(0, SkyblockConfig.get().spacePlatformY, 24);
+    }
+
+    private static BlockPos buildArena(ServerLevel space) {
+        BlockPos center = arenaCenter();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (dx * dx + dz * dz > 30) {
+                    continue; // îlot arrondi
+                }
+                boolean edge = dx * dx + dz * dz > 20;
+                space.setBlock(center.offset(dx, 0, dz),
+                        (edge ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS).defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        return center;
     }
 
     private static void onBattleStarted(PokemonBattle battle) {

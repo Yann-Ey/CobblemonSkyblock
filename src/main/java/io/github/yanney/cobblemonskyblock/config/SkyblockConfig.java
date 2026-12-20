@@ -107,7 +107,7 @@ public final class SkyblockConfig {
     public int meteoriteX = 0;
     public int meteoriteY = 110;
     /** À moins de 256 blocs de la plateforme : au-delà, le faisceau de balise n'est plus dessiné par le jeu. */
-    public int meteoriteZ = 180;
+    public int meteoriteZ = 110;
     public int meteoriteRadius = 11;
 
     /** Deoxys qui sort de la météorite (propriétés Cobblemon). */
@@ -141,7 +141,7 @@ public final class SkyblockConfig {
 
     /** Version du fichier, pour corriger les anciennes valeurs par défaut lors d'une mise à jour. */
     public int configVersion = 0;
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
 
     public static SkyblockConfig get() {
         return instance;
@@ -167,6 +167,9 @@ public final class SkyblockConfig {
     private static void migrate(SkyblockConfig config) {
         if (config.configVersion < 2 && config.meteoriteZ == 450) {
             config.meteoriteZ = 180; // v2 : faisceau invisible au-delà de 256 blocs
+        }
+        if (config.configVersion < 3 && (config.meteoriteZ == 180 || config.meteoriteZ == 450)) {
+            config.meteoriteZ = 110; // v3 : faisceau trop fin à 180 blocs, invisible depuis la plateforme
         }
         config.configVersion = CURRENT_VERSION;
     }

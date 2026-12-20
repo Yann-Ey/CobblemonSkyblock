@@ -10,6 +10,7 @@
 - **Ne jamais recompiler pendant qu'un jeu de test tourne** (jar verrouillé sous Windows, crash).
 - Noms français des Pokémon : vérifier (ex. Lewsor = Elgyem, Neitram = Beheeyem).
 - **`implemented: true` dans les sources Cobblemon ≠ modèle livré** : Cobblemon 1.8.4 n'a pas de modèle pour Deoxys et Heatran. Toujours vérifier `assets/cobblemon/bedrock/pokemon/models/<n°>_<nom>/` dans le jar. Modèles fournis par Complete Cobblemon Collection.
-- **Faisceau de balise : 256 blocs maximum** (distance de rendu codée en dur dans le jeu). Météorite à 180 blocs de la plateforme.
+- **Faisceau de balise : 256 blocs maximum** (distance de rendu codée en dur dans le jeu). Météorite à 110 blocs et 9 balises (faisceau de 3 blocs) : à 180 blocs un faisceau de 1 bloc fait moins d'un pixel.
 - **Un défenseur introuvable n'est pas forcément vaincu** : il peut être dans un chunk déchargé (`areEntitiesLoaded`).
 - **GameTest** : deux tests qui touchent le même état global (portail, météorite) doivent avoir des `batch` différents, sinon ils tournent en même temps et se marchent dessus.
+- **Pokémon volant créé par le mod** : il peut cesser de voler et tomber dans le vide → `setBehaviourFlag(FLYING, true)` + un sol sous lui + remise en place s'il tombe.

@@ -29,7 +29,7 @@
 2. **Le Nether** : un seul bloc de netherrack, Pokémon du Nether (niveau max 45). Boss : dès que tu es dans le Nether avec **les 12 yeux de l'Ender sur toi** (tout pour l'Espace), un bassin de lave se creuse près de toi, bouillonne 5 s, puis **Heatran** (niv. 50, barre de boss rouge) en sort. Capturable. Une seule fois par monde.
 3. **Le temple** : à 1 500 blocs, direction au hasard ; les yeux de l'Ender y mènent. Il faut un Pokémon volant.
 4. **Le portail** : 12 yeux de l'Ender → vague de Pokémon de l'espace (barre violette) → le portail étoilé s'ouvre.
-5. **L'Espace** : Méga-Rayquaza *(à venir)*, puis le faisceau violet mène à la météorite (à ~180 blocs). Le cristal résiste tant que le faisceau est éteint. Casser le cristal : Deoxys (barre de boss), capturable.
+5. **L'Espace** : ~10 s après l'arrivée, Rayquaza (niv. 80, barre verte) descend au-dessus de son îlot flottant, à 24 blocs devant la plateforme. Il méga-évolue 3 s après le début du combat (Mega Showdown). Sa capture allume un large faisceau violet vers la météorite (à ~110 blocs). Le cristal résiste tant que le faisceau est éteint. Casser le cristal : Deoxys (barre de boss), capturable.
 
 ## 5. En cas de crash
 - Relancer le jeu : tout est sauvegardé (portail, défenseurs restants, temple en cours, météorite).
