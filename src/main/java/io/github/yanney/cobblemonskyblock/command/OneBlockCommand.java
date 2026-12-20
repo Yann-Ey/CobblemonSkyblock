@@ -62,8 +62,15 @@ public final class OneBlockCommand {
                                     if (center == null) {
                                         return fail(ctx, "command.cobblemonskyblock.no_temple");
                                     }
-                                    player.teleportTo(overworld, center.getX() + 0.5, center.getY() + 100, center.getZ() + 0.5,
-                                            player.getYRot(), 90F);
+                                    // À côté du portail s'il existe (dans une salle du temple), sinon au-dessus du temple.
+                                    BlockPos portal = SpacePortal.portalCenter(overworld);
+                                    if (portal != null) {
+                                        player.teleportTo(overworld, portal.getX() + 0.5, portal.getY(), portal.getZ() + 3.5,
+                                                180F, 20F);
+                                    } else {
+                                        player.teleportTo(overworld, center.getX() + 0.5, center.getY() + 100, center.getZ() + 0.5,
+                                                player.getYRot(), 90F);
+                                    }
                                     return 1;
                                 })))
                         .then(Commands.literal("portail").executes(ctx -> {

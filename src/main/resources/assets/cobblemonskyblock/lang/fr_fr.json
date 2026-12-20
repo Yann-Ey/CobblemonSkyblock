@@ -28,7 +28,7 @@
   "preflight.cobblemonskyblock.start_block": "Bloc de départ en place",
   "preflight.cobblemonskyblock.temple_file": "Fichier du temple présent (config/cobblemonskyblock)",
   "preflight.cobblemonskyblock.temple_built": "Temple pré-généré (/oneblock temple)",
-  "preflight.cobblemonskyblock.portal": "Portail de l'Espace posé au sommet du temple",
+  "preflight.cobblemonskyblock.portal": "Portail de l'Espace posé dans le temple",
   "preflight.cobblemonskyblock.spawn_distance": "Pokémon autorisés près du joueur (distance min : %s)",
   "preflight.cobblemonskyblock.space": "Dimension Espace chargée",
   "preflight.cobblemonskyblock.fresh_space": "Espace encore neuf (météorite pas encore créée)",

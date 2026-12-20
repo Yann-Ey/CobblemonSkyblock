@@ -267,6 +267,12 @@ public final class SpacePortal {
         return true;
     }
 
+    /** Centre du portail (le trou 3x3), ou null s'il n'y en a pas. */
+    public static BlockPos portalCenter(ServerLevel overworld) {
+        PortalState state = state(overworld);
+        return state.hasPortal ? state.center : null;
+    }
+
     public static boolean hasPortal(ServerLevel overworld) {
         return state(overworld).hasPortal;
     }
@@ -408,12 +414,40 @@ public final class SpacePortal {
                             (border ? Blocks.PURPUR_BLOCK : Blocks.END_STONE_BRICKS).defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
+            buildAsteroids(space, platform);
         }
         Meteorite.generateIfNeeded(space);
         player.setPortalCooldown();
         player.resetFallDistance();
         player.teleportTo(space, 0.5, platform.getY() + 1, 0.5, player.getYRot(), 0F);
         space.playSound(null, platform, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.4F);
+    }
+
+    /** Petits astéroïdes autour de la plateforme : de la place au sol pour les Pokémon de l'Espace (niv. 55-65). */
+    private static final int[][] ASTEROIDS = {
+            {-22, -3, -8, 4}, {20, 2, -14, 4}, {-18, 4, 18, 3}, {22, -2, 14, 4}, {0, 6, -26, 5}, {-30, 0, 4, 3}};
+
+    private static void buildAsteroids(ServerLevel space, BlockPos platform) {
+        RandomSource random = RandomSource.create(space.getSeed() ^ 0xA57E401DL);
+        for (int[] a : ASTEROIDS) {
+            BlockPos c = platform.offset(a[0], a[1], a[2]);
+            int r = a[3];
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    // Dessus plat (on y marche, les Pokémon y apparaissent), dessous en pointe.
+                    int depth = (int) Math.round((r - Math.sqrt(x * x + z * z)) * 1.2);
+                    if (depth < 0) {
+                        continue;
+                    }
+                    for (int y = -depth; y <= 0; y++) {
+                        BlockState block = y == 0
+                                ? (random.nextFloat() < 0.2F ? Blocks.CRYING_OBSIDIAN : Blocks.END_STONE).defaultBlockState()
+                                : (random.nextFloat() < 0.3F ? Blocks.OBSIDIAN : Blocks.END_STONE).defaultBlockState();
+                        space.setBlock(c.offset(x, y, z), block, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
     }
 
     /** Sauvegardé avec le monde : où est le portail, s'il est ouvert, et les défenseurs restants. */

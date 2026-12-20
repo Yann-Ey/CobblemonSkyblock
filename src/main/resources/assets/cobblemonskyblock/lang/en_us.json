@@ -28,7 +28,7 @@
   "preflight.cobblemonskyblock.start_block": "Starting block in place",
   "preflight.cobblemonskyblock.temple_file": "Temple file present (config/cobblemonskyblock)",
   "preflight.cobblemonskyblock.temple_built": "Temple pre-generated (/oneblock temple)",
-  "preflight.cobblemonskyblock.portal": "Space portal placed on top of the temple",
+  "preflight.cobblemonskyblock.portal": "Space portal placed in the temple",
   "preflight.cobblemonskyblock.spawn_distance": "Pokémon allowed near the player (min distance: %s)",
   "preflight.cobblemonskyblock.space": "Space dimension loaded",
   "preflight.cobblemonskyblock.fresh_space": "Space still fresh (meteorite not created yet)",
