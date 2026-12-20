@@ -60,3 +60,12 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - Sous un toit seulement : terre (Rototaupe), silex direct (Tarinor).
 - Rares : bûches directes (Dodoala seul ; sinon arbres), poudre à canon (Voltorbe), cuivre (Charbourin).
 - **Introuvables** : lapis (pas d'enchantement), glowstone, quartz, verrue du Nether (pas de potions), canne à sucre (pas de papier/livres). Pas nécessaires pour finir : à décider avec Yann.
+
+## Apparitions : audit complet (Cobblemon 1.7.2, 823 espèces avec apparition)
+- 597 apparaissent à l'air libre n'importe où (biome tiré au hasard) ; 90 demandent juste d'attendre (nuit, pluie, lune).
+- 49 seulement **sous un toit** (Rototaupe, Tarinor, fossiles Kabuto/Amonita/Ptéra, Solochi, Grindur, Mysdibule…).
+- 55 seulement **dans l'eau** (bassin : 2 seaux d'eau = source infinie) : Magicarpe, Minidraco, Lokhlass…
+- Blocs à poser à côté : eau (Carapuce, Coiffeton), fleurs (Apitrini, Flabébé), paratonnerre (Magnéti, Statitik, Posipi), sable sous les pieds (Tiboudet), PC (Porygon), lave/magma (Magby, Griknot), gâteau/canne à sucre (Crèmy).
+- **Pêche** (8 espèces seulement par la pêche, + Barpau en slime chunk) : la Poké Canne demande un modèle de forge introuvable sur l'île → bloqué.
+- **Bloqués** : Galekid/Aron (minerai de fer), Forgerette/Mordudor/Poltchageist (structures), Barpau/Milobellus (pêche).
+- **77 Pokémon normaux sans aucune apparition** (+ tous les légendaires) : Charbi, Skitty, Blizzi, Chenipotte, Pâtachiot, Rocabot, Moufouette, Évoli-like rares… Seulement par évolution, ou jamais.
