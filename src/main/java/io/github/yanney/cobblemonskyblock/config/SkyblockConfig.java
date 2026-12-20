@@ -133,6 +133,9 @@ public final class SkyblockConfig {
 
 
     /** @return la configuration chargée */
+    /** Cache l'écran « Paramètres expérimentaux » (normal pour un monde moddé, inutile pour la vidéo). */
+    public boolean hideExperimentalWarning = true;
+
     /** Version du fichier, pour corriger les anciennes valeurs par défaut lors d'une mise à jour. */
     public int configVersion = 0;
     private static final int CURRENT_VERSION = 2;

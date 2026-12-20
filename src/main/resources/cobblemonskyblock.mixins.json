@@ -5,9 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EnderEyeItemMixin",
-    "SpawnablePositionMixin"
+    "SpawnablePositionMixin",
+    "PrimaryLevelDataMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "client.WorldOpenFlowsMixin"
+  ]
 }
