@@ -14,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -67,7 +66,7 @@ public final class AnyBiomeSpawning {
         if (tag.isEmpty() || tag.get().size() == 0) {
             return null;
         }
-        List<Holder<Biome>> biomes = tag.get().stream().toList();
+        HolderSet.Named<Biome> biomes = tag.get();
 
         // Graine stable : même case (par cubes de 4 blocs, comme les biomes de Minecraft),
         // même tranche de temps, même monde => même biome.

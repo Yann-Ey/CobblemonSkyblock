@@ -2,7 +2,8 @@ package io.github.yanney.cobblemonskyblock;
 
 import io.github.yanney.cobblemonskyblock.command.OneBlockCommand;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
-import io.github.yanney.cobblemonskyblock.pokemon.LavaMilking;
+import io.github.yanney.cobblemonskyblock.registry.ModBlocks;
+import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.pokemon.RareDrops;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
@@ -50,14 +51,15 @@ public final class CobblemonSkyblock implements ModInitializer {
         // les fichiers JSON du type de monde (world_preset) et de la dimension Espace y font référence.
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("void"), VoidChunkGenerator.CODEC);
 
+        ModBlocks.init();
         StartingIsland.register();
         StarterKit.register();
         NetherArrival.register();
-        LavaMilking.register();
         SpawnBalance.register();
         RareDrops.register();
         TemplePlacer.register();
         OneBlockCommand.register();
+        SpacePortal.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }

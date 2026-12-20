@@ -1,7 +1,0 @@
-{
-  "type": "cobblemonskyblock:espace",
-  "generator": {
-    "type": "cobblemonskyblock:void",
-    "biome_source": { "type": "minecraft:fixed", "biome": "cobblemonskyblock:espace" }
-  }
-}

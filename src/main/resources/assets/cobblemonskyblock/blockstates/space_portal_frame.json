@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "eye=false": {
+   "model": "cobblemonskyblock:block/space_portal_frame"
+  },
+  "eye=true": {
+   "model": "cobblemonskyblock:block/space_portal_frame_filled"
+  }
+ }
+}

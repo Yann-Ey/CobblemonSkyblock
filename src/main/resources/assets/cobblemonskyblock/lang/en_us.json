@@ -1,4 +1,8 @@
 {
   "generator.cobblemonskyblock.one_block": "Cobblemon One Block",
-  "message.cobblemonskyblock.lava_cooldown": "This Pokémon needs a rest: %s s left"
+  "message.cobblemonskyblock.portal_defense": "§5The portal awakens… space Pokémon rush in to defend it!",
+  "message.cobblemonskyblock.portal_open": "§dThe Space portal is open.",
+  "bossbar.cobblemonskyblock.portal_defense": "Portal defenders: %s",
+  "block.cobblemonskyblock.space_portal_frame": "Space Portal Frame",
+  "block.cobblemonskyblock.space_portal": "Space Portal"
 }

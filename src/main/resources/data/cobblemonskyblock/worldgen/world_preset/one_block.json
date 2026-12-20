@@ -4,21 +4,40 @@
       "type": "minecraft:overworld",
       "generator": {
         "type": "cobblemonskyblock:void",
-        "biome_source": { "type": "minecraft:multi_noise", "preset": "minecraft:overworld" }
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:overworld"
+        }
       }
     },
     "minecraft:the_nether": {
       "type": "minecraft:the_nether",
       "generator": {
         "type": "cobblemonskyblock:void",
-        "biome_source": { "type": "minecraft:multi_noise", "preset": "minecraft:nether" }
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        }
       }
     },
     "minecraft:the_end": {
       "type": "minecraft:the_end",
       "generator": {
         "type": "cobblemonskyblock:void",
-        "biome_source": { "type": "minecraft:fixed", "biome": "minecraft:the_end" }
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "minecraft:the_end"
+        }
+      }
+    },
+    "cobblemonskyblock:espace": {
+      "type": "cobblemonskyblock:espace",
+      "generator": {
+        "type": "cobblemonskyblock:void",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "cobblemonskyblock:espace"
+        }
       }
     }
   }

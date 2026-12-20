@@ -1,4 +1,8 @@
 {
   "generator.cobblemonskyblock.one_block": "One Block Cobblemon",
-  "message.cobblemonskyblock.lava_cooldown": "Ce Pokémon reprend son souffle : encore %s s"
+  "message.cobblemonskyblock.portal_defense": "§5Le portail s'éveille… des Pokémon de l'espace surgissent pour le défendre !",
+  "message.cobblemonskyblock.portal_open": "§dLe portail de l'Espace est ouvert.",
+  "bossbar.cobblemonskyblock.portal_defense": "Défenseurs du portail : %s",
+  "block.cobblemonskyblock.space_portal_frame": "Cadre du portail de l'Espace",
+  "block.cobblemonskyblock.space_portal": "Portail de l'Espace"
 }

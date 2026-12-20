@@ -1,5 +1,6 @@
 package io.github.yanney.cobblemonskyblock.world;
 
+import com.cobblemon.mod.common.Cobblemon;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -10,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -25,12 +27,22 @@ public final class StartingIsland {
 
     private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_island";
 
+    /** Valeur de Cobblemon avant notre réglage, remise à l'arrêt du serveur (-1 = pas touché). */
+    private static float originalMinSpawnDistance = -1;
+
     private StartingIsland() {
     }
 
     /** Branche l'événement de démarrage du serveur (solo compris : le solo est un serveur intégré). */
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(StartingIsland::placeIfNeeded);
+        ServerLifecycleEvents.SERVER_STARTED.register(StartingIsland::tuneCobblemonSpawning);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            if (originalMinSpawnDistance >= 0) {
+                Cobblemon.INSTANCE.getConfig().setMinimumSpawningZoneDistanceFromPlayer(originalMinSpawnDistance);
+                originalMinSpawnDistance = -1;
+            }
+        });
     }
 
     /**
@@ -52,10 +64,26 @@ public final class StartingIsland {
         overworld.setBlockAndUpdate(pos, resolveBlock(config.startBlock, Blocks.GRASS_BLOCK).defaultBlockState());
         // Le joueur apparaît debout sur le bloc, au centre.
         overworld.setDefaultSpawnPos(pos.above(), 0.0F);
+        // Réapparition pile sur le bloc, jamais au bord du vide.
+        overworld.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, server);
 
         state.placed = true;
         state.setDirty();
         CobblemonSkyblock.LOGGER.info("Bloc de départ posé en {}", pos);
+    }
+
+    /**
+     * Cobblemon refuse de faire apparaître un Pokémon à moins de 16 blocs du joueur : sur une île de
+     * quelques blocs, rien n'apparaîtrait jamais. Dans un monde One Block, on baisse cette distance
+     * (le temps de la partie seulement).
+     */
+    private static void tuneCobblemonSpawning(MinecraftServer server) {
+        if (!(server.overworld().getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
+            return;
+        }
+        var config = Cobblemon.INSTANCE.getConfig();
+        originalMinSpawnDistance = config.getMinimumSpawningZoneDistanceFromPlayer();
+        config.setMinimumSpawningZoneDistanceFromPlayer(SkyblockConfig.get().minimumSpawnDistance);
     }
 
     /**

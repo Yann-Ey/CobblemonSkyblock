@@ -55,7 +55,7 @@ public final class SkyblockConfig {
      * Durée (en ticks, 20 = 1 seconde) pendant laquelle une même case garde le même biome tiré au hasard.
      * 1200 = une minute : assez long pour qu'une tentative d'apparition soit cohérente, assez court pour varier.
      */
-    public int biomeShuffleTicks = 1200;
+    public int biomeShuffleTicks = 200;
 
     /** Pokémon clés pour progresser : leurs apparitions sont multipliées. */
     public List<String> keyPokemon = new ArrayList<>(List.of(
@@ -85,14 +85,27 @@ public final class SkyblockConfig {
     /** Blocs du temple posés toutes les 2 ticks (plus bas = plus doux pour les petits PC). */
     public int templeBlocksPerTick = 8000;
 
+    /** Pokémon de l'espace qui défendent le portail (et qui pourront peupler l'Espace). */
+    public List<String> spacePokemon = new ArrayList<>(List.of(
+            "clefairy", "clefable", "lunatone", "solrock", "elgyem", "beheeyem",
+            "bronzor", "bronzong", "staryu", "starmie", "beldum", "metang", "sigilyph"));
+
+    /** Nombre de Pokémon dans la vague de défense du portail. */
+    public int portalDefenders = 6;
+
+    /** Niveaux des défenseurs du portail. */
+    public int portalDefenderMinLevel = 45;
+    public int portalDefenderMaxLevel = 55;
+
+    /** Hauteur de la plateforme d'arrivée dans l'Espace. */
+    public int spacePlatformY = 100;
+
+    /** Distance minimale (blocs) entre le joueur et une apparition dans un monde One Block. Cobblemon met 16 : rien n'apparaîtrait sur une petite île. */
+    public float minimumSpawnDistance = 0F;
+
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 
-    /** Espèces qui remplissent un seau de lave (identifiant Cobblemon, sans « cobblemon: »). */
-    public List<String> lavaPokemon = new ArrayList<>(List.of("slugma", "magcargo"));
-
-    /** Temps de recharge, en secondes, avant qu'un même Pokémon redonne de la lave. */
-    public int lavaCooldownSeconds = 300;
 
     /** @return la configuration chargée */
     public static SkyblockConfig get() {

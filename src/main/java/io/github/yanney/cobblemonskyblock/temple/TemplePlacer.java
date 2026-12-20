@@ -2,6 +2,7 @@ package io.github.yanney.cobblemonskyblock.temple;
 
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.world.VoidChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -146,6 +147,8 @@ public final class TemplePlacer {
             state.done = true;
             forced = false;
             CobblemonSkyblock.LOGGER.info("Temple terminé ({} blocs)", packedPositions.length);
+            // Le portail de l'Espace se pose au sommet de la colonne centrale du temple.
+            SpacePortal.buildOnTop(overworld, state.center, origin.getY() + sizeY + 1);
             packedPositions = null;
             paletteIndexes = null;
             palette = null;

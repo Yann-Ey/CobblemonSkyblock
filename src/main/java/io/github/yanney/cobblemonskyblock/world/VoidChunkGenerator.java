@@ -125,4 +125,16 @@ public class VoidChunkGenerator extends ChunkGenerator {
     public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos) {
         info.add("Cobblemon One Block : monde vide");
     }
+
+    /**
+     * Aucune structure dans un monde vide : on évite que Minecraft calcule les anneaux de forts
+     * (les yeux de l'Ender visent le temple, voir EnderEyeItemMixin).
+     */
+    @Override
+    public net.minecraft.world.level.chunk.ChunkGeneratorStructureState createState(
+            net.minecraft.core.HolderLookup<net.minecraft.world.level.levelgen.structure.StructureSet> structureSets,
+            net.minecraft.world.level.levelgen.RandomState randomState, long seed) {
+        return net.minecraft.world.level.chunk.ChunkGeneratorStructureState.createForFlat(
+                randomState, seed, biomeSource, java.util.stream.Stream.empty());
+    }
 }
