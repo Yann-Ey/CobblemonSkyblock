@@ -34,5 +34,9 @@
   "preflight.cobblemonskyblock.fresh_space": "Space still fresh (meteorite not created yet)",
   "preflight.cobblemonskyblock.no_seed": "Normal randomness (no debug seed)",
   "preflight.cobblemonskyblock.ready": "All green: you can film!",
-  "preflight.cobblemonskyblock.not_ready": "At least one red line: fix it before filming."
+  "preflight.cobblemonskyblock.not_ready": "At least one red line: fix it before filming.",
+  "message.cobblemonskyblock.heatran_rumble": "§6The lava starts to bubble… something stirs beneath.",
+  "message.cobblemonskyblock.heatran": "§cHeatran bursts out of the lava!",
+  "bossbar.cobblemonskyblock.heatran": "Heatran",
+  "command.cobblemonskyblock.nether_only": "This command only works in the Nether."
 }

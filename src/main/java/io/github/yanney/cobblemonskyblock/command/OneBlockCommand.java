@@ -30,7 +30,7 @@ import java.util.function.Function;
  *   <li>{@code /oneblock preflight} : vérifications avant d'appuyer sur « enregistrer » ;</li>
  *   <li>{@code /oneblock sauvegarde} : copie de secours du monde avant un moment clé ;</li>
  *   <li>{@code /oneblock debug seed <n>|off} : hasard du mod fixé, pour rejouer un test à l'identique ;</li>
- *   <li>{@code /oneblock debug declencher defense|ouvrir|deoxys} : déclenche un événement (test, plan de secours).</li>
+ *   <li>{@code /oneblock debug declencher heatran|defense|ouvrir|deoxys} : déclenche un événement (test, plan de secours).</li>
  * </ul>
  */
 public final class OneBlockCommand {
@@ -98,6 +98,19 @@ public final class OneBlockCommand {
                                                 SpacePortal.forceOpen(ctx.getSource().getServer().overworld())
                                                         ? ok(ctx, "command.cobblemonskyblock.triggered")
                                                         : fail(ctx, "command.cobblemonskyblock.trigger_impossible")))
+                                        .then(Commands.literal("heatran").executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            if (player.level().dimension() != Level.NETHER) {
+                                                return fail(ctx, "command.cobblemonskyblock.nether_only");
+                                            }
+                                            // Le bassin : la case devant le joueur devient de la lave.
+                                            BlockPos pool = player.blockPosition().relative(player.getDirection(), 2);
+                                            ServerLevel nether = (ServerLevel) player.level();
+                                            nether.setBlockAndUpdate(pool, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+                                            return io.github.yanney.cobblemonskyblock.boss.HeatranLair.start(nether, pool)
+                                                    ? ok(ctx, "command.cobblemonskyblock.triggered")
+                                                    : fail(ctx, "command.cobblemonskyblock.trigger_impossible");
+                                        }))
                                         .then(Commands.literal("deoxys").executes(ctx -> withSpace(ctx, space ->
                                                 Meteorite.forceDeoxys(space)
                                                         ? ok(ctx, "command.cobblemonskyblock.triggered")

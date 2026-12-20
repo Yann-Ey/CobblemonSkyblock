@@ -113,6 +113,14 @@ public final class SkyblockConfig {
     /** Deoxys qui sort de la météorite (propriétés Cobblemon). */
     public String deoxysProperties = "deoxys level=80";
 
+    /**
+     * Boss du Nether : la première fois qu'un joueur verse de la lave dans le Nether (monde One Block),
+     * le bassin bouillonne puis Heatran en sort. Propriétés Cobblemon du boss :
+     */
+    public String heatranProperties = "heatran level=50";
+    /** Durée du bouillonnement avant l'apparition (ticks, 20 = 1 seconde). */
+    public int heatranEmergeTicks = 100;
+
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 

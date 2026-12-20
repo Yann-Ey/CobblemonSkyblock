@@ -17,6 +17,7 @@
 ## 3. Pendant le tournage
 - Avant chaque gros moment (portail, combat de Rayquaza, Deoxys) : `/oneblock sauvegarde` (aucun gel, ~quelques secondes).
 - Plans de secours si un imprévu ruine une prise (à couper au montage) :
+  - `/oneblock debug declencher heatran` (dans le Nether) : bassin de lave devant soi + Heatran ;
   - `/oneblock debug declencher defense` : relance la vague de défense du portail ;
   - `/oneblock debug declencher ouvrir` : ouvre le portail sans combat ;
   - `/oneblock faisceau` : allume le faisceau de la météorite ;
@@ -25,7 +26,7 @@
 
 ## 4. Les étapes de la vidéo
 1. **Le bloc** : un bloc d'herbe, les biomes changent au hasard, Pokémon de tous les biomes (niveau max 25). Lave : seau vide sur Limagma/Volcaropod (5 min de recharge).
-2. **Le Nether** : un seul bloc de netherrack, Pokémon du Nether (niveau max 45). Boss : Heatran sort d'un bassin de lave *(à venir)*.
+2. **Le Nether** : un seul bloc de netherrack, Pokémon du Nether (niveau max 45). Boss : la **première fois qu'on verse un seau de lave** dans le Nether, la lave bouillonne 5 s puis **Heatran** (niv. 50, barre de boss rouge) en sort. Capturable. Une seule fois par monde.
 3. **Le temple** : à 1 500 blocs, direction au hasard ; les yeux de l'Ender y mènent. Il faut un Pokémon volant.
 4. **Le portail** : 12 yeux de l'Ender → vague de Pokémon de l'espace (barre violette) → le portail étoilé s'ouvre.
 5. **L'Espace** : Méga-Rayquaza *(à venir)*, puis le faisceau violet mène à la météorite (à ~180 blocs). Le cristal résiste tant que le faisceau est éteint. Casser le cristal : Deoxys (barre de boss), capturable.

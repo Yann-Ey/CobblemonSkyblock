@@ -5,7 +5,13 @@
   "name": "Cobblemon One Block - tests en jeu",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["io.github.yanney.cobblemonskyblock.gametest.SpacePortalGameTest"]
+    "fabric-gametest": [
+      "io.github.yanney.cobblemonskyblock.gametest.SpacePortalGameTest",
+      "io.github.yanney.cobblemonskyblock.gametest.HeatranGameTest"
+    ]
   },
-  "depends": { "cobblemonskyblock": "*", "fabric-gametest-api-v1": "*" }
+  "depends": {
+    "cobblemonskyblock": "*",
+    "fabric-gametest-api-v1": "*"
+  }
 }

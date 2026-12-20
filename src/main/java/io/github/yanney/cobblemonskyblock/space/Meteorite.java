@@ -3,6 +3,7 @@ package io.github.yanney.cobblemonskyblock.space;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
+import io.github.yanney.cobblemonskyblock.boss.PokemonBossBar;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -13,7 +14,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.BossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,44 +68,13 @@ public final class Meteorite {
         ServerTickEvents.END_SERVER_TICK.register(Meteorite::deoxysBar);
     }
 
-    private static ServerBossEvent deoxysBar;
+    private static final PokemonBossBar DEOXYS_BAR =
+            new PokemonBossBar("bossbar.cobblemonskyblock.deoxys", BossEvent.BossBarColor.PURPLE, 64);
 
-    /** Barre de boss de Deoxys (vie restante) tant qu'il est sauvage, pour les joueurs à moins de 64 blocs. */
     private static void deoxysBar(MinecraftServer server) {
-        if (server.getTickCount() % 10 != 0) {
-            return;
-        }
-        ServerLevel space = server.getLevel(SpacePortal.SPACE);
-        PokemonEntity deoxys = null;
-        if (space != null) {
-            MeteoriteState s = state(space);
-            if (s.deoxysId != null && space.getEntity(s.deoxysId) instanceof PokemonEntity entity
-                    && entity.isAlive() && entity.getOwnerUUID() == null && !entity.getPokemon().isFainted()) {
-                deoxys = entity;
-            }
-        }
-        if (deoxys == null) {
-            if (deoxysBar != null) {
-                deoxysBar.removeAllPlayers();
-                deoxysBar = null;
-            }
-            return;
-        }
-        if (deoxysBar == null) {
-            deoxysBar = new ServerBossEvent(Component.translatable("bossbar.cobblemonskyblock.deoxys"),
-                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
-        }
-        float max = Math.max(1, deoxys.getPokemon().getMaxHealth());
-        deoxysBar.setProgress(Math.max(0F, Math.min(1F, deoxys.getPokemon().getCurrentHealth() / max)));
-        for (ServerPlayer p : java.util.List.copyOf(deoxysBar.getPlayers())) {
-            if (p.level() != space || p.distanceTo(deoxys) > 64) {
-                deoxysBar.removePlayer(p);
-            }
-        }
-        for (ServerPlayer p : space.players()) {
-            if (p.distanceTo(deoxys) <= 64) {
-                deoxysBar.addPlayer(p);
-            }
+        if (server.getTickCount() % 10 == 0) {
+            ServerLevel space = server.getLevel(SpacePortal.SPACE);
+            DEOXYS_BAR.update(space, () -> space == null ? null : state(space).deoxysId);
         }
     }
 

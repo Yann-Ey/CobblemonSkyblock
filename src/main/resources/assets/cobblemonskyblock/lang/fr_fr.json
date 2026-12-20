@@ -34,5 +34,9 @@
   "preflight.cobblemonskyblock.fresh_space": "Espace encore neuf (météorite pas encore créée)",
   "preflight.cobblemonskyblock.no_seed": "Hasard normal (pas de graine de debug)",
   "preflight.cobblemonskyblock.ready": "Tout est vert : tu peux tourner !",
-  "preflight.cobblemonskyblock.not_ready": "Au moins un point rouge : à régler avant de tourner."
+  "preflight.cobblemonskyblock.not_ready": "Au moins un point rouge : à régler avant de tourner.",
+  "message.cobblemonskyblock.heatran_rumble": "§6La lave se met à bouillonner… quelque chose remue dessous.",
+  "message.cobblemonskyblock.heatran": "§cHeatran surgit de la lave !",
+  "bossbar.cobblemonskyblock.heatran": "Heatran",
+  "command.cobblemonskyblock.nether_only": "Cette commande ne marche que dans le Nether."
 }
