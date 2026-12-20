@@ -7,7 +7,7 @@ Inspiré de « ACTUAL Cobblemon One Block » (youtu.be/FZRLeyJqSd0), en plus lon
 
 - **Tout est aléatoire.** Aucun événement scripté, aucun objectif imposé, aucune équipe obligatoire : Yann gère le rythme au montage. Seules exceptions : la défense du portail de l'Espace et les boss.
 - **Pas de filet** : tomber dans le vide = perdre ce qu'on porte.
-- **Les drops de Cobblemon restent ceux de base.** On n'ajoute que ce qui manque pour avancer (obsidienne, lave, apparition de Charbi).
+- **Les drops de Cobblemon restent ceux de base.** On n'ajoute que ce qui manque pour avancer (la lave).
 - **Tous les Pokémon peuvent apparaître sur l'île**, quel que soit le biome réel (sinon on peut être bloqué dans un biome pauvre). Les autres conditions de Cobblemon restent (eau, nuit, lumière, bloc sous les pieds).
 - Interface et décors : vrai style Minecraft / Pokémon, pas « IA ».
 
@@ -18,9 +18,10 @@ Inspiré de « ACTUAL Cobblemon One Block » (youtu.be/FZRLeyJqSd0), en plus lon
 - L'île grandit avec les drops des Pokémon (terre de Rototaupe/Drilbur, pousses de Tortipouss/Grainipiot, laine de Wattouat…).
 - Chemin vers le Nether :
   - **fer** : Pokémon Acier (Archéomire, Tic, Magnéti…). Galekid/Aron exige du minerai de fer à côté : impossible sur l'île.
-  - **silex** : Tarinor/Nosepass (silex) ou Racaillou/Geodude (gravier). Ils n'apparaissent **que sans ciel au-dessus** (lumière du ciel 0-7) : il faut un toit.
-  - **obsidienne** : **ajoutée** aux drops de Charbi / Wagomine / Monthracite (petite chance). **Charbi n'a aucune apparition dans Cobblemon de base : on lui en ajoute une**, assez fréquente.
-  - **lave** (facultative, pour un générateur de pierre) : **seau vide sur Limagma ou Volcaropod = seau de lave**, avec un temps de recharge (≈ 5 min par Pokémon). À valider par Yann.
+  - **silex** : gravier de Racaillou/Geodude (à l'air libre dans les biomes de montagne, partout sous un toit) ; Tarinor/Nosepass (silex) seulement sous un toit.
+  - **terre** : Rototaupe/Drilbur, **seulement sous un toit** (lumière du ciel 0-7). Progression : pousse → arbre → planches → toit → terre.
+  - **lave** (validé par Yann) : **seau vide sur Limagma/Slugma ou Volcaropod/Magcargo = seau de lave**, recharge ≈ 5 min par Pokémon. Ils apparaissent dans tout l'Overworld (poids 1,8 et 0,2, donc assez rares).
+  - **obsidienne** : pas de drop ajouté. Lave + eau = obsidienne, comme en vanilla.
   - **eau** : chaudron qui se remplit sous la pluie (vanilla).
 
 ### 2. Le Nether (vide aussi)
@@ -51,5 +52,11 @@ Inspiré de « ACTUAL Cobblemon One Block » (youtu.be/FZRLeyJqSd0), en plus lon
 - Réglages dans `config/cobblemonskyblock.json`.
 
 ## À faire (ordre)
-1. Base (fait, en PR) — 2. Drops/apparitions ajoutés (Charbi, obsidienne, lave) — 3. Temple collé + yeux de l'Ender — 4. Portail de l'Espace + défense — 5. Heatran — 6. Rayquaza / Méga — 7. Météorite, faisceau, Deoxys.
+1. Base (fait, en PR) — 2. Seau de lave sur Limagma/Volcaropod + équilibrage des apparitions — 3. Temple collé + yeux de l'Ender — 4. Portail de l'Espace + défense — 5. Heatran — 6. Rayquaza / Méga — 7. Météorite, faisceau, Deoxys.
 Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets) : Gemini.
+
+## Ressources : audit (Cobblemon 1.7.2, apparitions aléatoires par biome)
+- Faciles : fer (20 Pokémon), charbon (37), ficelle, cuir, os, plumes, sable, graines, blé, pousses (Grainipiot, Tortipouss), perles de l'Ender (20), poudre de blaze (20), slime, argile, œufs, redstone (Élekid), or (Miaouss), émeraude, diamant (Ténéfix, Strassie), cactus.
+- Sous un toit seulement : terre (Rototaupe), silex direct (Tarinor).
+- Rares : bûches directes (Dodoala seul ; sinon arbres), poudre à canon (Voltorbe), cuivre (Charbourin).
+- **Introuvables** : lapis (pas d'enchantement), glowstone, quartz, verrue du Nether (pas de potions), canne à sucre (pas de papier/livres). Pas nécessaires pour finir : à décider avec Yann.
