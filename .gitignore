@@ -10,3 +10,5 @@ bin/
 maps/
 *.rar
 server-smoke.log
+.gemini-tmp/
+.locks/

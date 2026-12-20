@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -83,17 +84,31 @@ public final class TemplePlacer {
      *
      * @return un message pour le joueur
      */
-    public static String forceBuild(ServerLevel overworld) {
+    public static Component forceBuild(ServerLevel overworld) {
         if (!(overworld.getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
-            return "Ce monde n'est pas un monde One Block.";
+            return Component.translatable("command.cobblemonskyblock.not_one_block");
         }
         TempleState state = state(overworld);
         if (state.done) {
-            return "Le temple est déjà construit en " + state.center.toShortString() + ".";
+            return Component.translatable("command.cobblemonskyblock.temple_done", state.center.toShortString());
         }
         loadFailed = false;
         forced = true;
-        return "Construction du temple lancée en " + state.center.toShortString() + " (quelques secondes).";
+        return Component.translatable("command.cobblemonskyblock.temple_started", state.center.toShortString());
+    }
+
+    /** Le temple est-il entièrement posé ? (vérification avant tournage) */
+    public static boolean isDone(ServerLevel overworld) {
+        return state(overworld).done;
+    }
+
+    /** Le fichier du temple (non redistribuable, gardé hors du dépôt) est-il présent ? */
+    public static boolean templeFileExists() {
+        return java.nio.file.Files.exists(templeFile());
+    }
+
+    private static Path templeFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve(CobblemonSkyblock.MOD_ID).resolve(SkyblockConfig.get().templeFile);
     }
 
     private static TempleState state(ServerLevel overworld) {
@@ -171,7 +186,7 @@ public final class TemplePlacer {
 
     /** Lit le .nbt du temple et trie ses blocs chunk par chunk (l'air et le vide de structure sont ignorés). */
     private static boolean load(ServerLevel level) {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve(CobblemonSkyblock.MOD_ID).resolve(SkyblockConfig.get().templeFile);
+        Path file = templeFile();
         if (!Files.isRegularFile(file)) {
             CobblemonSkyblock.LOGGER.warn("Temple introuvable : mets le fichier .nbt dans {}", file);
             loadFailed = true;

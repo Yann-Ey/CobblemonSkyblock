@@ -4,47 +4,40 @@
 
 .DESCRIPTION
   Étapes :
-    1. Crée une branche propre gemini/issue-<N> à partir de main.
-    2. Donne à Gemini (agy) le texte de l'issue + les règles de GEMINI.md.
-    3. Vérifie que Gemini a bien fait un commit.
+    1. Crée un dossier de travail séparé (git worktree) ..\worktrees\CobblemonSkyblock-issue-<N>,
+       sur une branche gemini/issue-<N> partie de main. Le dossier principal (et le jeu de test qui tourne
+       peut-être dedans) n'est jamais touché : Gemini peut compiler pendant qu'un test en jeu tourne.
+    2. Donne à Gemini le texte de l'issue (seulement s'il vient d'un compte autorisé).
+    3. Compile. En cas d'échec, renvoie l'erreur à Gemini, 3 essais maximum (« disjoncteur ») ;
+       au-delà, l'issue reçoit le journal + l'étiquette status:escalated et Claude prend le relais.
     4. Pousse la branche et ouvre une PR « Closes #<N> ».
-  Gemini utilise ton compte Google (abonnement) : aucune clé API n'est nécessaire.
+
+  Permissions de Gemini : PAS de « tout autoriser ». Mode accept-edits + bac à sable, et seulement
+  git (sans push), gradlew, l'écriture dans le dossier de travail et les MCP de documentation.
+  -Unsafe remet l'ancien mode (--dangerously-skip-permissions) si les règles bloquent tout.
 
 .EXAMPLE
   .\tools\gemini-task.ps1 -Issue 42
-  .\tools\gemini-task.ps1 -Issue 42 -Model <nom affiché par agy models>
 #>
 param(
     [Parameter(Mandatory = $true)][int]$Issue,
-    [string]$Model = ""
+    [string]$Model = "",
+    [int]$MaxAttempts = 3,
+    [switch]$Unsafe
 )
 
 $ErrorActionPreference = "Stop"
-
-# Windows PowerShell 5.1 casse les accents par défaut : on force l'UTF-8 pour Gemini, git et gh.
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
-# Vérifie que les trois outils nécessaires sont installés avant de toucher au dépôt.
 foreach ($tool in @("git", "gh", "agy")) {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
         throw "Outil manquant : $tool. Voir docs/chaine-ia.md (Installation)."
     }
 }
 
-# On refuse de travailler sur un dépôt sale : Gemini mélangerait ses changements avec les tiens.
-if (git status --porcelain) {
-    throw "Le dépôt a des changements non commités. Commite ou range-les d'abord."
-}
-
-$branch = "gemini/issue-$Issue"
-git fetch origin main
-git switch -C $branch origin/main
-
-# Récupère le titre et le texte de l'issue depuis GitHub.
-
-# Sécurité : le dépôt est public. On ne donne jamais à Gemini (qui a tous les droits sur le PC)
-# un texte écrit par quelqu'un d'autre que les comptes autorisés (injection de prompt).
+# Sécurité : le dépôt est public. Gemini ne reçoit jamais un texte écrit par un compte non autorisé
+# (injection de prompt).
 $AllowedAuthors = @("Yann-Ey")
 $data = gh issue view $Issue --json title,body,author,comments | ConvertFrom-Json
 if ($AllowedAuthors -notcontains $data.author.login) { throw "Issue #$Issue écrite par $($data.author.login) : refusée (auteur non autorisé)." }
@@ -52,9 +45,38 @@ $foreign = @($data.comments | Where-Object { $AllowedAuthors -notcontains $_.aut
 if ($foreign.Count -gt 0) { Write-Warning "Commentaires d'autres comptes ignorés : ils ne sont pas transmis à Gemini." }
 $title = $data.title
 
-$prompt = @"
-Tu es le codeur du projet. Respecte strictement les règles de GEMINI.md.
-Ta tâche est l'issue GitHub #$Issue.
+# 1. Dossier de travail séparé.
+$root = (git rev-parse --show-toplevel).Trim()
+$worktrees = Join-Path (Split-Path $root -Parent) "worktrees"
+$wt = Join-Path $worktrees "CobblemonSkyblock-issue-$Issue"
+$branch = "gemini/issue-$Issue"
+git -C $root fetch origin main
+if (Test-Path $wt) { git -C $root worktree remove --force $wt }
+New-Item -ItemType Directory -Force -Path $worktrees | Out-Null
+git -C $root worktree add -B $branch $wt origin/main
+if ($LASTEXITCODE -ne 0) { throw "Impossible de créer le dossier de travail $wt." }
+Push-Location $wt
+try {
+    # 2. Permissions limitées de Gemini, valables pour cette session seulement.
+    $settingsFile = Join-Path $env:TEMP "agy-task-$Issue.json"
+    @{
+        permissions = @{
+            allow = @(
+                "command(regex:git( .*)?)",
+                "command(regex:(\.\\)?gradlew(\.bat)?( .*)?)",
+                "read_file($wt)", "write_file($wt)",
+                "mcp(minecraft-modding/*)", "mcp(mcmodding/*)", "mcp(context7/*)", "mcp(modrinth/*)"
+            )
+            deny = @("command(regex:git +push.*)", "command(regex:gh .*)")
+        }
+    } | ConvertTo-Json -Depth 5 | Set-Content -Path $settingsFile -Encoding UTF8
+
+    $baseArgs = if ($Unsafe) { @("--dangerously-skip-permissions") } else { @("--mode", "accept-edits", "--sandbox", "--settings", $settingsFile) }
+    if ($Model) { $baseArgs += @("-m", $Model) }
+
+    $prompt = @"
+Tu es le codeur du projet. Respecte strictement AGENTS.md, GEMINI.md et docs/pitfalls.md.
+Ta tâche est l'issue GitHub #$Issue. Ne touche qu'aux fichiers autorisés par l'issue.
 
 Titre : $title
 
@@ -65,29 +87,55 @@ Quand tu as fini : compile (.\gradlew.bat build), corrige les erreurs, puis fais
 Ne pousse pas et n'ouvre pas de PR.
 "@
 
-$before = git rev-parse HEAD
-# --dangerously-skip-permissions : Gemini travaille seul sur une branche jetable, tout est relu ensuite.
-$geminiArgs = @("-p", $prompt, "--dangerously-skip-permissions")
-if ($Model) { $geminiArgs += @("-m", $Model) }
-agy @geminiArgs
+    $before = git rev-parse HEAD
+    $built = $false
+    $buildLog = ""
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        $p = $prompt
+        if ($attempt -gt 1) {
+            $p = "La compilation échoue encore (essai $attempt sur $MaxAttempts). Corrige UNIQUEMENT ces erreurs, puis commite :`n``````n$buildLog`n``````"
+        }
+        $output = (agy -p $p @baseArgs 2>&1) -join "`n"
+        if ($LASTEXITCODE -ne 0) {
+            if ($output -match "403|PERMISSION_DENIED|quota|RESOURCE_EXHAUSTED") {
+                throw "Gemini (agy) refusé ou quota atteint : $($output.Substring([Math]::Max(0, $output.Length - 400)))"
+            }
+            Write-Warning "agy a terminé avec le code $LASTEXITCODE (essai $attempt)."
+        }
+        & .\gradlew.bat build -q --no-daemon 2>&1 | Tee-Object -Variable buildOut | Out-Null
+        if ($LASTEXITCODE -eq 0) { $built = $true; break }
+        $buildLog = (($buildOut | Select-Object -Last 60) -join "`n")
+    }
 
-# Si Gemini a modifié des fichiers sans commiter, on commite à sa place pour ne rien perdre.
-if (git status --porcelain) {
-    git add -A
-    git commit -m "feat: $title (#$Issue)" -m "Commit de secours : Gemini n'a pas commité lui-même."
-}
-if ((git rev-parse HEAD) -eq $before) {
-    throw "Gemini n'a rien produit. Rien n'est poussé."
-}
+    # 3. Disjoncteur : on n'insiste pas au-delà de $MaxAttempts essais.
+    if (-not $built) {
+        gh label create "status:escalated" --color B60205 --description "Gemini bloqué : Claude prend le relais" 2>$null
+        $comment = "Gemini n'arrive pas à compiler après $MaxAttempts essais. Claude prend le relais (dossier $wt, branche $branch).`n`n``````n$buildLog`n``````"
+        $comment | gh issue comment $Issue --body-file -
+        gh issue edit $Issue --add-label "status:escalated" | Out-Null
+        throw "Compilation impossible après $MaxAttempts essais : issue #$Issue escaladée."
+    }
 
-git push -u origin $branch
+    if (git status --porcelain) {
+        git add -A
+        git commit -m "feat: $title (#$Issue)" -m "Commit de secours : Gemini n'a pas commité lui-même."
+    }
+    if ((git rev-parse HEAD) -eq $before) { throw "Gemini n'a rien produit. Rien n'est poussé." }
 
-$body = @"
+    # 4. Publication.
+    git push -u origin $branch
+    if ($LASTEXITCODE -ne 0) { throw "Push refusé." }
+    $body = @"
 Closes #$Issue
 
 Code écrit par **Gemini (Antigravity CLI)**, à relire par **Claude** avant fusion.
 
 $(git log -1 --format=%b)
 "@
-gh pr create --base main --head $branch --title "$title (#$Issue)" --body $body
-Write-Host "PR ouverte. Dis à Claude : « relis la PR de l'issue #$Issue »."
+    gh pr create --base main --head $branch --title "$title (#$Issue)" --body $body
+    Write-Host "PR ouverte (dossier de travail : $wt). Dis à Claude : « relis la PR de l'issue #$Issue »."
+}
+finally {
+    Pop-Location
+    Remove-Item (Join-Path $env:TEMP "agy-task-$Issue.json") -ErrorAction SilentlyContinue
+}

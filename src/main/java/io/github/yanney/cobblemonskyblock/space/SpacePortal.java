@@ -24,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -93,11 +94,28 @@ public final class SpacePortal {
 
     /** Pose le portail au sommet de la colonne centrale (appelé quand le temple est fini). */
     public static void buildOnTop(ServerLevel level, BlockPos column, int scanFromY) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(column.getX(), scanFromY, column.getZ());
-        while (pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).isAir()) {
-            pos.move(0, -1, 0);
+        // Point le plus haut sur une zone 5x5 (et pas une seule colonne, qui peut tomber dans un trou).
+        int top = level.getMinBuildHeight();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                pos.set(column.getX() + dx, scanFromY, column.getZ() + dz);
+                while (pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).isAir()) {
+                    pos.move(0, -1, 0);
+                }
+                top = Math.max(top, pos.getY());
+            }
         }
-        build(level, pos.above().immutable());
+        BlockPos center = new BlockPos(column.getX(), top + 1, column.getZ());
+        // Dégage 4 blocs au-dessus pour qu'on puisse marcher autour et entrer.
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = 1; dy <= 4; dy++) {
+                    level.setBlock(center.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        build(level, center);
     }
 
     static void onEyePlaced(ServerLevel level, BlockPos framePos, Player player) {
@@ -114,19 +132,46 @@ public final class SpacePortal {
         startDefense(level, state);
     }
 
+    /** Debug / Réalisateur : lance la défense tout de suite (portail posé, pas encore ouvert). */
+    public static boolean forceDefense(ServerLevel overworld) {
+        PortalState state = state(overworld);
+        if (!state.hasPortal || state.open || !state.defenders.isEmpty()) {
+            return false;
+        }
+        startDefense(overworld, state);
+        return true;
+    }
+
+    /** Debug / Réalisateur : ouvre le portail sans combat (plan de secours pendant le tournage). */
+    public static boolean forceOpen(ServerLevel overworld) {
+        PortalState state = state(overworld);
+        if (!state.hasPortal || state.open) {
+            return false;
+        }
+        state.defenders.clear();
+        open(overworld, state);
+        return true;
+    }
+
+    public static boolean hasPortal(ServerLevel overworld) {
+        return state(overworld).hasPortal;
+    }
+
     /** La vague de Pokémon de l'espace : il faut tous les vaincre ou les capturer. */
     private static void startDefense(ServerLevel level, PortalState state) {
         SkyblockConfig config = SkyblockConfig.get();
-        RandomSource random = level.getRandom();
+        RandomSource random = io.github.yanney.cobblemonskyblock.debug.ModRandom.get(level);
         for (int i = 0; i < config.portalDefenders; i++) {
             String species = config.spacePokemon.get(random.nextInt(config.spacePokemon.size()));
             int lvl = config.portalDefenderMinLevel + random.nextInt(Math.max(1, config.portalDefenderMaxLevel - config.portalDefenderMinLevel + 1));
             PokemonEntity entity = PokemonProperties.Companion.parse(species + " level=" + lvl).createEntity(level, null);
-            double angle = random.nextDouble() * Math.PI * 2;
-            double distance = 5 + random.nextDouble() * 5;
-            entity.moveTo(state.center.getX() + 0.5 + Math.cos(angle) * distance, state.center.getY() + 1,
-                    state.center.getZ() + 0.5 + Math.sin(angle) * distance, random.nextFloat() * 360F, 0F);
-            level.addFreshEntity(entity);
+            BlockPos spot = safeSpot(level, state.center, random);
+            entity.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360F, 0F);
+            // Jamais de disparition naturelle : sinon le portail ne pourrait plus s'ouvrir.
+            entity.setPersistenceRequired();
+            if (!level.addFreshEntity(entity)) {
+                continue;
+            }
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getY() + 1, entity.getZ(), 40, 0.5, 1, 0.5, 0.05);
             state.defenders.add(entity.getUUID());
         }
@@ -137,6 +182,28 @@ public final class SpacePortal {
                 p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.portal_defense"));
             }
         }
+    }
+
+    /**
+     * Une case où un Pokémon peut se tenir (sol plein + 2 blocs d'air), à 4-10 blocs du portail.
+     * À défaut, sur l'anneau de cadres (toujours plein, toujours au bon niveau).
+     */
+    private static BlockPos safeSpot(ServerLevel level, BlockPos center, RandomSource random) {
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double distance = 4 + random.nextDouble() * 6;
+            int x = center.getX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = center.getZ() + (int) Math.round(Math.sin(angle) * distance);
+            for (int y = center.getY() + 4; y >= center.getY() - 6; y--) {
+                BlockPos feet = new BlockPos(x, y, z);
+                if (level.getBlockState(feet.below()).isSolidRender(level, feet.below())
+                        && level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) {
+                    return feet;
+                }
+            }
+        }
+        List<BlockPos> frames = framePositions(center);
+        return frames.get(random.nextInt(frames.size())).above();
     }
 
     private static void tick(MinecraftServer server) {
@@ -156,8 +223,14 @@ public final class SpacePortal {
             return;
         }
         // Un défenseur compte tant qu'il existe, n'est pas K.O. et n'a pas de dresseur (capturé = vaincu).
+        // Un défenseur introuvable ne compte comme vaincu que si les entités autour du portail sont chargées
+        // (sinon il est juste dans un chunk déchargé, et le portail s'ouvrirait tout seul).
+        boolean entitiesLoaded = overworld.areEntitiesLoaded(ChunkPos.asLong(state.center));
         state.defenders.removeIf(uuid -> {
             Entity entity = overworld.getEntity(uuid);
+            if (entity == null) {
+                return entitiesLoaded;
+            }
             return !(entity instanceof PokemonEntity pokemon) || !pokemon.isAlive()
                     || pokemon.getPokemon().isFainted() || pokemon.getOwnerUUID() != null;
         });
@@ -175,11 +248,15 @@ public final class SpacePortal {
         int total = Math.max(1, SkyblockConfig.get().portalDefenders);
         bossBar.setName(Component.translatable("bossbar.cobblemonskyblock.portal_defense", state.defenders.size()));
         bossBar.setProgress(Math.min(1F, state.defenders.size() / (float) total));
+        // On retire aussi les joueurs partis dans une autre dimension (sinon la barre leur reste collée).
+        for (ServerPlayer p : List.copyOf(bossBar.getPlayers())) {
+            if (p.level() != level || !p.blockPosition().closerThan(state.center, 96)) {
+                bossBar.removePlayer(p);
+            }
+        }
         for (ServerPlayer p : level.players()) {
             if (p.blockPosition().closerThan(state.center, 96)) {
                 bossBar.addPlayer(p);
-            } else {
-                bossBar.removePlayer(p);
             }
         }
     }
@@ -220,6 +297,7 @@ public final class SpacePortal {
         }
         Meteorite.generateIfNeeded(space);
         player.setPortalCooldown();
+        player.resetFallDistance();
         player.teleportTo(space, 0.5, platform.getY() + 1, 0.5, player.getYRot(), 0F);
         space.playSound(null, platform, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.4F);
     }

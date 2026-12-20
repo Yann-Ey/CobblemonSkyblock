@@ -53,7 +53,7 @@ public final class SkyblockConfig {
 
     /**
      * Durée (en ticks, 20 = 1 seconde) pendant laquelle une même case garde le même biome tiré au hasard.
-     * 1200 = une minute : assez long pour qu'une tentative d'apparition soit cohérente, assez court pour varier.
+     * 200 = 10 secondes : assez long pour qu'une tentative d'apparition soit cohérente, assez court pour varier.
      */
     public int biomeShuffleTicks = 200;
 
@@ -106,7 +106,8 @@ public final class SkyblockConfig {
     /** Position et taille de la météorite de Deoxys dans l'Espace (loin de la plateforme d'arrivée). */
     public int meteoriteX = 0;
     public int meteoriteY = 110;
-    public int meteoriteZ = 450;
+    /** À moins de 256 blocs de la plateforme : au-delà, le faisceau de balise n'est plus dessiné par le jeu. */
+    public int meteoriteZ = 180;
     public int meteoriteRadius = 11;
 
     /** Deoxys qui sort de la météorite (propriétés Cobblemon). */
@@ -117,6 +118,10 @@ public final class SkyblockConfig {
 
 
     /** @return la configuration chargée */
+    /** Version du fichier, pour corriger les anciennes valeurs par défaut lors d'une mise à jour. */
+    public int configVersion = 0;
+    private static final int CURRENT_VERSION = 2;
+
     public static SkyblockConfig get() {
         return instance;
     }
@@ -134,7 +139,15 @@ public final class SkyblockConfig {
                 CobblemonSkyblock.LOGGER.error("Config illisible, valeurs par défaut utilisées : {}", FILE, e);
             }
         }
+        migrate(instance);
         save();
+    }
+
+    private static void migrate(SkyblockConfig config) {
+        if (config.configVersion < 2 && config.meteoriteZ == 450) {
+            config.meteoriteZ = 180; // v2 : faisceau invisible au-delà de 256 blocs
+        }
+        config.configVersion = CURRENT_VERSION;
     }
 
     /** Réécrit le fichier (ajoute aussi les nouveaux réglages apparus dans une mise à jour du mod). */

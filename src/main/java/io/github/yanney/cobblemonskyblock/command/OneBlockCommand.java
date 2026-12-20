@@ -1,22 +1,36 @@
 package io.github.yanney.cobblemonskyblock.command;
 
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import io.github.yanney.cobblemonskyblock.debug.ModRandom;
+import io.github.yanney.cobblemonskyblock.debug.Preflight;
+import io.github.yanney.cobblemonskyblock.debug.WorldBackup;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+import java.util.function.Function;
 
 /**
- * Commandes de préparation (opérateur) :
+ * Commandes opérateur de préparation, de test et de tournage :
  * <ul>
- *   <li>{@code /oneblock temple} : pré-génère le temple avant de lancer la vidéo ;</li>
- *   <li>{@code /oneblock temple tp} : téléporte au-dessus du temple (pour vérifier) ;</li>
- *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld) ;</li>
- *   <li>{@code /oneblock faisceau} : allume le faisceau de la météorite (normalement après Méga-Rayquaza).</li>
+ *   <li>{@code /oneblock temple} et {@code /oneblock temple tp} : pré-génération du temple avant la vidéo ;</li>
+ *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld seulement) ;</li>
+ *   <li>{@code /oneblock faisceau} : allume le faisceau de la météorite ;</li>
+ *   <li>{@code /oneblock preflight} : vérifications avant d'appuyer sur « enregistrer » ;</li>
+ *   <li>{@code /oneblock sauvegarde} : copie de secours du monde avant un moment clé ;</li>
+ *   <li>{@code /oneblock debug seed <n>|off} : hasard du mod fixé, pour rejouer un test à l'identique ;</li>
+ *   <li>{@code /oneblock debug declencher defense|ouvrir|deoxys} : déclenche un événement (test, plan de secours).</li>
  * </ul>
  */
 public final class OneBlockCommand {
@@ -27,9 +41,8 @@ public final class OneBlockCommand {
                 Commands.literal("oneblock").requires(source -> source.hasPermission(2))
                         .then(Commands.literal("temple")
                                 .executes(ctx -> {
-                                    ServerLevel overworld = ctx.getSource().getServer().overworld();
-                                    String message = TemplePlacer.forceBuild(overworld);
-                                    ctx.getSource().sendSuccess(() -> Component.literal(message), true);
+                                    Component message = TemplePlacer.forceBuild(ctx.getSource().getServer().overworld());
+                                    ctx.getSource().sendSuccess(() -> message, true);
                                     return 1;
                                 })
                                 .then(Commands.literal("tp").executes(ctx -> {
@@ -37,8 +50,7 @@ public final class OneBlockCommand {
                                     ServerLevel overworld = ctx.getSource().getServer().overworld();
                                     BlockPos center = TemplePlacer.center(overworld);
                                     if (center == null) {
-                                        ctx.getSource().sendFailure(Component.literal("Pas de temple dans ce monde."));
-                                        return 0;
+                                        return fail(ctx, "command.cobblemonskyblock.no_temple");
                                     }
                                     player.teleportTo(overworld, center.getX() + 0.5, center.getY() + 100, center.getZ() + 0.5,
                                             player.getYRot(), 90F);
@@ -46,19 +58,83 @@ public final class OneBlockCommand {
                                 })))
                         .then(Commands.literal("portail").executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
-                            SpacePortal.build(ctx.getSource().getServer().overworld(), player.blockPosition().offset(0, 0, 4));
-                            ctx.getSource().sendSuccess(() -> Component.literal("Portail de l'Espace posé devant toi (test)."), true);
-                            return 1;
-                        }))
-                        .then(Commands.literal("faisceau").executes(ctx -> {
-                            ServerLevel space = ctx.getSource().getServer().getLevel(SpacePortal.SPACE);
-                            if (space == null) {
-                                ctx.getSource().sendFailure(Component.literal("Pas de dimension Espace dans ce monde."));
-                                return 0;
+                            // Dans une autre dimension, la position du joueur écraserait des blocs au hasard dans l'Overworld.
+                            if (player.level().dimension() != Level.OVERWORLD) {
+                                return fail(ctx, "command.cobblemonskyblock.overworld_only");
                             }
+                            SpacePortal.build(ctx.getSource().getServer().overworld(), player.blockPosition().offset(0, 0, 4));
+                            return ok(ctx, "command.cobblemonskyblock.portal_built");
+                        }))
+                        .then(Commands.literal("faisceau").executes(ctx -> withSpace(ctx, space -> {
                             Meteorite.activateBeam(space);
-                            ctx.getSource().sendSuccess(() -> Component.literal("Faisceau de la météorite allumé."), true);
-                            return 1;
-                        }))));
+                            return ok(ctx, "command.cobblemonskyblock.beam_on");
+                        })))
+                        .then(Commands.literal("preflight").executes(OneBlockCommand::preflight))
+                        .then(Commands.literal("sauvegarde").executes(ctx -> {
+                            CommandSourceStack source = ctx.getSource();
+                            if (!WorldBackup.start(source.getServer(), message -> source.sendSuccess(() -> message, true))) {
+                                return fail(ctx, "command.cobblemonskyblock.backup_running");
+                            }
+                            return ok(ctx, "command.cobblemonskyblock.backup_started");
+                        }))
+                        .then(Commands.literal("debug")
+                                .then(Commands.literal("seed")
+                                        .then(Commands.literal("off").executes(ctx -> {
+                                            ModRandom.setSeed(null);
+                                            return ok(ctx, "command.cobblemonskyblock.seed_off");
+                                        }))
+                                        .then(Commands.argument("valeur", LongArgumentType.longArg()).executes(ctx -> {
+                                            long seed = LongArgumentType.getLong(ctx, "valeur");
+                                            ModRandom.setSeed(seed);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("command.cobblemonskyblock.seed_set", seed), true);
+                                            return 1;
+                                        })))
+                                .then(Commands.literal("declencher")
+                                        .then(Commands.literal("defense").executes(ctx ->
+                                                SpacePortal.forceDefense(ctx.getSource().getServer().overworld())
+                                                        ? ok(ctx, "command.cobblemonskyblock.triggered")
+                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible")))
+                                        .then(Commands.literal("ouvrir").executes(ctx ->
+                                                SpacePortal.forceOpen(ctx.getSource().getServer().overworld())
+                                                        ? ok(ctx, "command.cobblemonskyblock.triggered")
+                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible")))
+                                        .then(Commands.literal("deoxys").executes(ctx -> withSpace(ctx, space ->
+                                                Meteorite.forceDeoxys(space)
+                                                        ? ok(ctx, "command.cobblemonskyblock.triggered")
+                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible"))))))));
+    }
+
+    private static int preflight(CommandContext<CommandSourceStack> ctx) {
+        List<Preflight.Check> checks = Preflight.run(ctx.getSource().getServer());
+        boolean allOk = true;
+        for (Preflight.Check check : checks) {
+            allOk &= check.ok();
+            Component line = Component.literal(check.ok() ? "✔ " : "✘ ")
+                    .withStyle(check.ok() ? ChatFormatting.GREEN : ChatFormatting.RED)
+                    .append(check.label().copy().withStyle(ChatFormatting.WHITE));
+            ctx.getSource().sendSuccess(() -> line, false);
+        }
+        Component summary = Component.translatable(allOk ? "preflight.cobblemonskyblock.ready" : "preflight.cobblemonskyblock.not_ready")
+                .withStyle(allOk ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD);
+        ctx.getSource().sendSuccess(() -> summary, false);
+        return allOk ? 1 : 0;
+    }
+
+    private static int withSpace(CommandContext<CommandSourceStack> ctx, Function<ServerLevel, Integer> action) {
+        ServerLevel space = ctx.getSource().getServer().getLevel(SpacePortal.SPACE);
+        if (space == null) {
+            return fail(ctx, "command.cobblemonskyblock.no_space");
+        }
+        return action.apply(space);
+    }
+
+    private static int ok(CommandContext<CommandSourceStack> ctx, String key) {
+        ctx.getSource().sendSuccess(() -> Component.translatable(key), true);
+        return 1;
+    }
+
+    private static int fail(CommandContext<CommandSourceStack> ctx, String key) {
+        ctx.getSource().sendFailure(Component.translatable(key));
+        return 0;
     }
 }

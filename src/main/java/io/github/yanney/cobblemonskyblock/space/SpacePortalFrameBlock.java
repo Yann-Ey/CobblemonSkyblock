@@ -43,8 +43,12 @@ public class SpacePortalFrameBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(Items.ENDER_EYE) || state.getValue(EYE)) {
+        if (!stack.is(Items.ENDER_EYE)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (state.getValue(EYE)) {
+            // Cadre déjà rempli : on consomme le clic pour que l'œil ne soit pas lancé dans le ciel.
+            return ItemInteractionResult.CONSUME;
         }
         if (level instanceof ServerLevel server) {
             level.setBlock(pos, state.setValue(EYE, true), Block.UPDATE_CLIENTS);

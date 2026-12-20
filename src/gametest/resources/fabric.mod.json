@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemonskyblock-gametest",
+  "version": "1.0.0",
+  "name": "Cobblemon One Block - tests en jeu",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["io.github.yanney.cobblemonskyblock.gametest.SpacePortalGameTest"]
+  },
+  "depends": { "cobblemonskyblock": "*", "fabric-gametest-api-v1": "*" }
+}

@@ -31,13 +31,16 @@ foreach ($tool in @("gh", "agy")) {
 # Le diff et la description de la PR sont donnés à Gemini dans un fichier temporaire,
 # pour ne pas dépasser la longueur maximale d'une ligne de commande Windows.
 
-# Sécurité : le dépôt est public. On ne donne jamais à Gemini (qui a tous les droits sur le PC)
+# Sécurité : le dépôt est public. On ne donne jamais à Gemini 
 # un texte écrit par quelqu'un d'autre que les comptes autorisés (injection de prompt).
 $AllowedAuthors = @("Yann-Ey")
 $pr = gh pr view $Pr --json title,body,author | ConvertFrom-Json
 if ($AllowedAuthors -notcontains $pr.author.login) { throw "PR #$Pr ouverte par $($pr.author.login) : refusée (auteur non autorisé)." }
 $diff = gh pr diff $Pr
-$context = Join-Path $env:TEMP "gemini-review-$Pr.md"
+# Fichier de contexte dans le dépôt (ignoré par git) : Gemini n'a le droit de lire que le dépôt.
+$root = (git rev-parse --show-toplevel).Trim()
+New-Item -ItemType Directory -Force -Path (Join-Path $root ".gemini-tmp") | Out-Null
+$context = Join-Path $root ".gemini-tmp\review-$Pr.md"
 @"
 # PR #$Pr : $($pr.title)
 
@@ -64,9 +67,17 @@ Sections, dans cet ordre :
 Si une section est vide, écris « Rien. ». Ne flatte pas.
 "@
 
-$geminiArgs = @("-p", $prompt)
+# Mode « plan » : Gemini lit et réfléchit mais n'écrit rien et ne lance aucune commande.
+$settingsFile = Join-Path $env:TEMP "agy-review-$Pr.json"
+@{ permissions = @{ allow = @("read_file($root)", "mcp(minecraft-modding/*)", "mcp(mcmodding/*)", "mcp(context7/*)", "mcp(modrinth/*)") } } |
+    ConvertTo-Json -Depth 5 | Set-Content -Path $settingsFile -Encoding UTF8
+$geminiArgs = @("-p", $prompt, "--mode", "plan", "--settings", $settingsFile)
 if ($Model) { $geminiArgs += @("-m", $Model) }
-$review = (agy @geminiArgs) -join "`n"
+$review = (agy @geminiArgs 2>&1) -join "`n"
+Remove-Item $settingsFile -ErrorAction SilentlyContinue
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($review)) {
+    throw "Gemini n'a pas rendu de relecture (code $LASTEXITCODE). Rien n'est posté. Sortie : $review"
+}
 
 $body = "### Relecture Gemini`n`n$review`n`n_Relecture automatique par Gemini (Antigravity CLI). Claude y répond avant fusion._"
 $body | gh pr comment $Pr --body-file -

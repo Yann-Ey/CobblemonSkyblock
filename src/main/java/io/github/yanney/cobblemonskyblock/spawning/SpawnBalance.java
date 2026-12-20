@@ -48,7 +48,7 @@ public final class SpawnBalance {
         }
         String path = species.contains(":") ? species.substring(species.indexOf(':') + 1) : species;
         SkyblockConfig config = SkyblockConfig.get();
-        return config.keyPokemon.contains(path.toLowerCase()) ? weight * config.keyPokemonWeightMultiplier : weight;
+        return config.keyPokemon.contains(path.toLowerCase(java.util.Locale.ROOT)) ? weight * config.keyPokemonWeightMultiplier : weight;
     }
 
     private static void capLevel(ServerLevel level, Pokemon pokemon) {
@@ -60,6 +60,8 @@ public final class SpawnBalance {
         }
         // Un peu de variété sous le plafond, pour ne pas avoir que des niveaux identiques.
         int min = Math.max(1, cap - 4);
-        pokemon.setLevel(min + level.getRandom().nextInt(cap - min + 1));
+        pokemon.setLevel(min + io.github.yanney.cobblemonskyblock.debug.ModRandom.get(level).nextInt(cap - min + 1));
+        // Les attaques avaient été tirées pour l'ancien niveau : on les refait pour le nouveau.
+        pokemon.initializeMoveset(true);
     }
 }

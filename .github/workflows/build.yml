@@ -21,6 +21,17 @@ jobs:
       - name: Contrôles déterministes (traductions, fichiers interdits, périmètre gemini/*)
         run: python3 tools/ci/check.py
       - run: ./gradlew build --stacktrace
+      - name: Tests en jeu automatiques (Fabric GameTest, serveur sans écran)
+        run: ./gradlew runGametest --stacktrace
+      - name: Rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-tests
+          path: |
+            build/test-results/
+            build/gametest/junit.xml
+            server-smoke.log
       - name: Vrai serveur dédié avec le mod (monde One Block) qui démarre sans erreur
         run: bash tools/ci/server-smoke.sh
       - uses: actions/upload-artifact@v4

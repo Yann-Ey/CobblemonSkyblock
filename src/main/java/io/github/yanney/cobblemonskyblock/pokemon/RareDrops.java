@@ -21,7 +21,7 @@ public final class RareDrops {
         CobblemonEvents.LOOT_DROPPED.subscribe(Priority.NORMAL, event -> {
             if (event.getEntity() instanceof PokemonEntity pokemon
                     && "magikarp".equals(pokemon.getPokemon().getSpecies().getResourceIdentifier().getPath())
-                    && pokemon.getRandom().nextFloat() * 100F < SkyblockConfig.get().magikarpRodTemplateChance) {
+                    && io.github.yanney.cobblemonskyblock.debug.ModRandom.get(pokemon.level()).nextFloat() * 100F < SkyblockConfig.get().magikarpRodTemplateChance) {
                 ItemDropEntry entry = new ItemDropEntry();
                 entry.setItem(POKE_ROD_TEMPLATE);
                 event.getDrops().add(entry);

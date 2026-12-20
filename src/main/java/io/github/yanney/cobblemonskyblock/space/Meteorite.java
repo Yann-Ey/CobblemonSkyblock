@@ -13,7 +13,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.BossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -42,15 +44,69 @@ public final class Meteorite {
     private Meteorite() {}
 
     public static void register() {
+        // Tant que le faisceau n'est pas allumé, le cristal résiste (on ne saute pas l'étape Rayquaza).
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel server && level.dimension() == SpacePortal.SPACE) {
+                MeteoriteState s = state(server);
+                if (s.generated && !s.deoxysReleased && !s.beamOn && pos.equals(s.core())) {
+                    player.displayClientMessage(Component.translatable("message.cobblemonskyblock.crystal_sealed"), true);
+                    return false;
+                }
+            }
+            return true;
+        });
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel server && level.dimension() == SpacePortal.SPACE) {
                 MeteoriteState s = state(server);
-                if (s.generated && !s.deoxysReleased && pos.equals(s.core())) {
+                if (s.generated && !s.deoxysReleased && s.beamOn && pos.equals(s.core())
+                        && state.is(Blocks.AMETHYST_BLOCK)) {
                     releaseDeoxys(server, s, player instanceof ServerPlayer sp ? sp : null);
                 }
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(Meteorite::ambient);
+        ServerTickEvents.END_SERVER_TICK.register(Meteorite::deoxysBar);
+    }
+
+    private static ServerBossEvent deoxysBar;
+
+    /** Barre de boss de Deoxys (vie restante) tant qu'il est sauvage, pour les joueurs à moins de 64 blocs. */
+    private static void deoxysBar(MinecraftServer server) {
+        if (server.getTickCount() % 10 != 0) {
+            return;
+        }
+        ServerLevel space = server.getLevel(SpacePortal.SPACE);
+        PokemonEntity deoxys = null;
+        if (space != null) {
+            MeteoriteState s = state(space);
+            if (s.deoxysId != null && space.getEntity(s.deoxysId) instanceof PokemonEntity entity
+                    && entity.isAlive() && entity.getOwnerUUID() == null && !entity.getPokemon().isFainted()) {
+                deoxys = entity;
+            }
+        }
+        if (deoxys == null) {
+            if (deoxysBar != null) {
+                deoxysBar.removeAllPlayers();
+                deoxysBar = null;
+            }
+            return;
+        }
+        if (deoxysBar == null) {
+            deoxysBar = new ServerBossEvent(Component.translatable("bossbar.cobblemonskyblock.deoxys"),
+                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+        }
+        float max = Math.max(1, deoxys.getPokemon().getMaxHealth());
+        deoxysBar.setProgress(Math.max(0F, Math.min(1F, deoxys.getPokemon().getCurrentHealth() / max)));
+        for (ServerPlayer p : java.util.List.copyOf(deoxysBar.getPlayers())) {
+            if (p.level() != space || p.distanceTo(deoxys) > 64) {
+                deoxysBar.removePlayer(p);
+            }
+        }
+        for (ServerPlayer p : space.players()) {
+            if (p.distanceTo(deoxys) <= 64) {
+                deoxysBar.addPlayer(p);
+            }
+        }
     }
 
     static MeteoriteState state(ServerLevel space) {
@@ -148,6 +204,22 @@ public final class Meteorite {
         s.setDirty();
     }
 
+    /** Debug / Réalisateur : fait sortir Deoxys sans casser le cristal. */
+    public static boolean forceDeoxys(ServerLevel space) {
+        generateIfNeeded(space);
+        MeteoriteState s = state(space);
+        if (s.deoxysReleased) {
+            return false;
+        }
+        space.setBlock(s.core(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        releaseDeoxys(space, s, null);
+        return true;
+    }
+
+    public static boolean isGenerated(ServerLevel space) {
+        return state(space).generated;
+    }
+
     private static void releaseDeoxys(ServerLevel space, MeteoriteState s, ServerPlayer player) {
         s.deoxysReleased = true;
         s.setDirty();
@@ -159,7 +231,10 @@ public final class Meteorite {
         SkyblockConfig config = SkyblockConfig.get();
         PokemonEntity deoxys = PokemonProperties.Companion.parse(config.deoxysProperties).createEntity(space, null);
         deoxys.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0F, 0F);
+        deoxys.setPersistenceRequired();
         space.addFreshEntity(deoxys);
+        s.deoxysId = deoxys.getUUID();
+        s.setDirty();
         for (ServerPlayer p : space.players()) {
             p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.deoxys"));
         }
@@ -180,7 +255,7 @@ public final class Meteorite {
         }
         int radius = SkyblockConfig.get().meteoriteRadius;
         for (ServerPlayer p : space.players()) {
-            if (p.blockPosition().closerThan(s.center, 160)) {
+            if (p.blockPosition().closerThan(s.center, 256)) {
                 space.sendParticles(p, PURPLE, true, s.center.getX() + 0.5, s.center.getY() + 0.5, s.center.getZ() + 0.5,
                         25, radius * 0.6, radius * 0.6, radius * 0.6, 0.02);
             }
@@ -195,6 +270,7 @@ public final class Meteorite {
         boolean beamOn;
         boolean deoxysReleased;
         BlockPos center = BlockPos.ZERO;
+        java.util.UUID deoxysId;
 
         BlockPos core() {
             return center;
@@ -206,6 +282,9 @@ public final class Meteorite {
             s.beamOn = tag.getBoolean("beamOn");
             s.deoxysReleased = tag.getBoolean("deoxysReleased");
             s.center = BlockPos.of(tag.getLong("center"));
+            if (tag.hasUUID("deoxys")) {
+                s.deoxysId = tag.getUUID("deoxys");
+            }
             return s;
         }
 
@@ -215,6 +294,9 @@ public final class Meteorite {
             tag.putBoolean("beamOn", beamOn);
             tag.putBoolean("deoxysReleased", deoxysReleased);
             tag.putLong("center", center.asLong());
+            if (deoxysId != null) {
+                tag.putUUID("deoxys", deoxysId);
+            }
             return tag;
         }
     }

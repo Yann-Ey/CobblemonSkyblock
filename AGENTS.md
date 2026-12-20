@@ -20,3 +20,20 @@ Minecraft 1.21.1, Fabric, Java 21, mappings Mojang, Cobblemon 1.8.4 (versions ex
 - Toute affirmation sur Minecraft/Fabric/Cobblemon est **vérifiée** (code source, MCP) avant d'être écrite. Sinon : « hypothèse à vérifier ».
 - 3 échecs sur la même erreur : on arrête, on écrit le problème dans l'issue/PR avec les logs, on passe à la suite.
 - Questions à Yann : regroupées, avec une option par défaut. Les choix réversibles avancent sur le défaut.
+- Hasard de gameplay : toujours `ModRandom.get(level)`, jamais `new Random()` (rend les tests rejouables avec `/oneblock debug seed`).
+- Chaque événement important a une commande `/oneblock debug declencher …` (test rapide + plan de secours en tournage).
+- Une fonctionnalité de gameplay arrive avec son test : JUnit (`src/test`) pour la logique pure, GameTest (`src/gametest`) pour le comportement en jeu. Deux tests qui touchent un état unique du monde (portail, météorite…) ont des `batch` différents.
+- Entités créées par le mod et nécessaires à la progression : `setPersistenceRequired()` (sinon elles disparaissent et bloquent la partie).
+
+## Organisation sur le PC de Yann
+- Le jeu de test se lance avec `tools\run-client.ps1` (verrou : un seul Minecraft, `.locks\minecraft.lock`). Tant que ce fichier existe, **personne ne recompile le dossier principal**.
+- Gemini code dans son propre dossier `..\worktrees\CobblemonSkyblock-issue-<N>` (créé par `tools\gemini-task.ps1`), jamais dans le dossier principal.
+- Gemini n'a pas le droit de tout faire : mode `accept-edits` + bac à sable pour coder (git sans push, gradlew, écriture dans son dossier), mode `plan` (lecture seule) pour relire.
+
+## Pyramide de tests (du moins cher au plus réaliste)
+1. `python3 tools/ci/check.py` : traductions, JSON, fichiers interdits, périmètre Gemini.
+2. `./gradlew test` : tests unitaires JUnit (réglages, logique pure).
+3. `./gradlew runGametest` : tests en jeu sur un vrai serveur sans écran (portail, défense…).
+4. `tools/ci/server-smoke.sh` : un vrai serveur One Block démarre sans erreur.
+5. Tests en jeu YAMC (`docs/tests.md`) : seulement ce qu'une machine ne peut pas juger (visuel, ressenti).
+Les étages 1 à 4 tournent dans la CI à chaque push : **une PR ne se fusionne que si tout est vert.**
