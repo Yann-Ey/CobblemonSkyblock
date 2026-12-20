@@ -1,0 +1,241 @@
+package io.github.yanney.cobblemonskyblock.boss;
+
+import com.cobblemon.mod.common.api.Priority;
+import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.cobblemon.mod.common.api.events.CobblemonEvents;
+import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
+import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
+import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.space.Meteorite;
+import io.github.yanney.cobblemonskyblock.space.SpacePortal;
+import kotlin.Unit;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.UUID;
+
+/**
+ * Rayquaza, gardien de l'Espace.
+ *
+ * <ol>
+ *   <li>À la première arrivée dans l'Espace, après {@code rayquazaDelayTicks}, un rugissement :
+ *       Rayquaza (niveau 80) descend face à la plateforme. Barre de boss verte.</li>
+ *   <li>Quelques secondes après le début du combat, il <b>méga-évolue</b> (avec Mega Showdown).</li>
+ *   <li>Quand il est capturé (ou K.O.), le <b>faisceau violet</b> de la météorite s'allume au loin.</li>
+ * </ol>
+ * Plan de secours : {@code /oneblock debug declencher rayquaza}.
+ */
+public final class RayquazaBoss {
+    private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_rayquaza";
+    private static final PokemonBossBar BAR = new PokemonBossBar("bossbar.cobblemonskyblock.rayquaza", BossEvent.BossBarColor.GREEN, 96);
+
+    /** Combat en cours contre Rayquaza, en attente de la Méga-Évolution. */
+    private static PokemonBattle pendingBattle;
+    private static BattlePokemon pendingPokemon;
+    private static long megaAtTick;
+
+    private RayquazaBoss() {}
+
+    public static void register() {
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
+            if (destination.dimension() == SpacePortal.SPACE) {
+                RayquazaState s = state(destination.getServer());
+                if (s.appearAt == 0 && s.rayquazaId == null && !s.defeated) {
+                    s.appearAt = destination.getGameTime() + Math.max(1, SkyblockConfig.get().rayquazaDelayTicks);
+                    s.setDirty();
+                }
+            }
+        });
+        CobblemonEvents.BATTLE_STARTED_POST.subscribe(Priority.NORMAL, event -> {
+            onBattleStarted(event.getBattle());
+            return Unit.INSTANCE;
+        });
+        CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, event -> {
+            RayquazaState s = state(event.getPlayer().getServer());
+            if (s.pokemonId != null && s.pokemonId.equals(event.getPokemon().getUuid())) {
+                finish(event.getPlayer().getServer(), s);
+            }
+            return Unit.INSTANCE;
+        });
+        ServerTickEvents.END_SERVER_TICK.register(RayquazaBoss::tick);
+    }
+
+    static RayquazaState state(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(RayquazaState.FACTORY, SAVE_NAME);
+    }
+
+    /** Fait apparaître Rayquaza tout de suite (debug / plan de secours). */
+    public static boolean forceAppear(ServerLevel space) {
+        RayquazaState s = state(space.getServer());
+        if (s.rayquazaId != null || s.defeated) {
+            return false;
+        }
+        appear(space, s);
+        return true;
+    }
+
+    private static void tick(MinecraftServer server) {
+        ServerLevel space = server.getLevel(SpacePortal.SPACE);
+        if (space == null) {
+            return;
+        }
+        RayquazaState s = state(server);
+        if (s.appearAt > 0 && s.rayquazaId == null && !s.defeated && space.getGameTime() >= s.appearAt) {
+            appear(space, s);
+        }
+        if (pendingBattle != null && server.getTickCount() >= megaAtTick) {
+            megaEvolve(space);
+        }
+        if (server.getTickCount() % 10 == 0 && s.rayquazaId != null && !s.defeated) {
+            BAR.update(space, () -> s.rayquazaId);
+            // K.O. ou disparu alors que la zone est chargée : on ne bloque pas la suite de l'aventure.
+            if (space.getEntity(s.rayquazaId) instanceof PokemonEntity rayquaza) {
+                s.lastPos = rayquaza.blockPosition();
+                if (rayquaza.getPokemon().isFainted() || !rayquaza.isAlive()) {
+                    finish(server, s);
+                }
+            } else if (space.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(s.lastPos))) {
+                finish(server, s);
+            }
+        }
+    }
+
+    private static void appear(ServerLevel space, RayquazaState s) {
+        SkyblockConfig config = SkyblockConfig.get();
+        BlockPos spot = new BlockPos(0, config.spacePlatformY + 12, 24);
+        PokemonEntity rayquaza = PokemonProperties.Companion.parse(config.rayquazaProperties).createEntity(space, null);
+        rayquaza.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 180F, 0F);
+        rayquaza.setPersistenceRequired();
+        if (!space.addFreshEntity(rayquaza)) {
+            return;
+        }
+        s.rayquazaId = rayquaza.getUUID();
+        s.pokemonId = rayquaza.getPokemon().getUuid();
+        s.lastPos = spot;
+        s.appearAt = 0;
+        s.setDirty();
+        space.playSound(null, spot, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 4.0F, 0.8F);
+        space.sendParticles(ParticleTypes.END_ROD, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 150, 4, 4, 4, 0.2);
+        for (ServerPlayer p : space.players()) {
+            p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza"));
+        }
+        CobblemonSkyblock.LOGGER.info("Rayquaza est apparu en {}", spot);
+    }
+
+    private static void onBattleStarted(PokemonBattle battle) {
+        MinecraftServer server = battle.getPlayers().isEmpty() ? null : battle.getPlayers().get(0).getServer();
+        if (server == null) {
+            return;
+        }
+        RayquazaState s = state(server);
+        if (s.pokemonId == null || s.defeated) {
+            return;
+        }
+        for (BattleActor actor : battle.getActors()) {
+            for (BattlePokemon bp : actor.getPokemonList()) {
+                if (s.pokemonId.equals(bp.getOriginalPokemon().getUuid())) {
+                    pendingBattle = battle;
+                    pendingPokemon = bp;
+                    megaAtTick = server.getTickCount() + Math.max(1, SkyblockConfig.get().rayquazaMegaDelayTicks);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void megaEvolve(ServerLevel space) {
+        PokemonBattle battle = pendingBattle;
+        BattlePokemon bp = pendingPokemon;
+        pendingBattle = null;
+        pendingPokemon = null;
+        if (battle.getEnded() || !MegaShowdownCompat.isLoaded()) {
+            return;
+        }
+        try {
+            MegaShowdownCompat.megaEvolveInBattle(bp.getEffectedPokemon(), bp);
+        } catch (RuntimeException | LinkageError e) {
+            // Une autre version de Mega Showdown : on ne fait pas planter le combat pour autant.
+            CobblemonSkyblock.LOGGER.error("Méga-Évolution de Rayquaza impossible", e);
+            return;
+        }
+        PokemonEntity entity = bp.getEntity();
+        if (entity != null) {
+            space.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2, entity.getZ(), 200, 3, 3, 3, 0.3);
+            space.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3.0F, 0.6F);
+        }
+        for (ServerPlayer p : battle.getPlayers()) {
+            p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza_mega"));
+        }
+    }
+
+    /** Rayquaza capturé (ou K.O.) : le faisceau de la météorite s'allume. */
+    private static void finish(MinecraftServer server, RayquazaState s) {
+        if (s.defeated) {
+            return;
+        }
+        s.defeated = true;
+        s.setDirty();
+        BAR.clear();
+        ServerLevel space = server.getLevel(SpacePortal.SPACE);
+        if (space != null) {
+            Meteorite.activateBeam(space);
+            for (ServerPlayer p : space.players()) {
+                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.beam_rises"));
+            }
+        }
+    }
+
+    /** Sauvegardé avec l'Overworld. */
+    static final class RayquazaState extends SavedData {
+        static final SavedData.Factory<RayquazaState> FACTORY = new SavedData.Factory<>(RayquazaState::new, RayquazaState::load, null);
+
+        long appearAt;
+        UUID rayquazaId;
+        UUID pokemonId;
+        BlockPos lastPos = BlockPos.ZERO;
+        boolean defeated;
+
+        static RayquazaState load(CompoundTag tag, HolderLookup.Provider registries) {
+            RayquazaState s = new RayquazaState();
+            s.appearAt = tag.getLong("appearAt");
+            if (tag.hasUUID("entity")) {
+                s.rayquazaId = tag.getUUID("entity");
+            }
+            if (tag.hasUUID("pokemon")) {
+                s.pokemonId = tag.getUUID("pokemon");
+            }
+            s.lastPos = BlockPos.of(tag.getLong("lastPos"));
+            s.defeated = tag.getBoolean("defeated");
+            return s;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            tag.putLong("appearAt", appearAt);
+            if (rayquazaId != null) {
+                tag.putUUID("entity", rayquazaId);
+            }
+            if (pokemonId != null) {
+                tag.putUUID("pokemon", pokemonId);
+            }
+            tag.putLong("lastPos", lastPos.asLong());
+            tag.putBoolean("defeated", defeated);
+            return tag;
+        }
+    }
+}

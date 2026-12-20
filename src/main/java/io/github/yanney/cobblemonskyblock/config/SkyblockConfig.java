@@ -121,6 +121,13 @@ public final class SkyblockConfig {
     /** Durée du bouillonnement avant l'apparition (ticks, 20 = 1 seconde). */
     public int heatranEmergeTicks = 100;
 
+    /** Rayquaza : descend du ciel peu après la première arrivée dans l'Espace. */
+    public String rayquazaProperties = "rayquaza level=80";
+    /** Délai entre l'arrivée dans l'Espace et l'apparition de Rayquaza (ticks). */
+    public int rayquazaDelayTicks = 200;
+    /** Délai après le début du combat avant la Méga-Évolution (ticks). Nécessite Mega Showdown. */
+    public int rayquazaMegaDelayTicks = 60;
+
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 

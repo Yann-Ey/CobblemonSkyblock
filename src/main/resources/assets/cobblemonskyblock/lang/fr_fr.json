@@ -38,5 +38,9 @@
   "message.cobblemonskyblock.heatran_rumble": "§6La lave se met à bouillonner… quelque chose remue dessous.",
   "message.cobblemonskyblock.heatran": "§cHeatran surgit de la lave !",
   "bossbar.cobblemonskyblock.heatran": "Heatran",
-  "command.cobblemonskyblock.nether_only": "Cette commande ne marche que dans le Nether."
+  "command.cobblemonskyblock.nether_only": "Cette commande ne marche que dans le Nether.",
+  "message.cobblemonskyblock.rayquaza": "§aUn rugissement déchire le silence de l'Espace… Rayquaza descend vers toi !",
+  "message.cobblemonskyblock.rayquaza_mega": "§aRayquaza méga-évolue !",
+  "message.cobblemonskyblock.beam_rises": "§5Au loin, un faisceau violet s'élève dans l'Espace…",
+  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza"
 }

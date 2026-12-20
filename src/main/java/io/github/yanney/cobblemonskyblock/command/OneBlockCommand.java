@@ -30,7 +30,7 @@ import java.util.function.Function;
  *   <li>{@code /oneblock preflight} : vérifications avant d'appuyer sur « enregistrer » ;</li>
  *   <li>{@code /oneblock sauvegarde} : copie de secours du monde avant un moment clé ;</li>
  *   <li>{@code /oneblock debug seed <n>|off} : hasard du mod fixé, pour rejouer un test à l'identique ;</li>
- *   <li>{@code /oneblock debug declencher heatran|defense|ouvrir|deoxys} : déclenche un événement (test, plan de secours).</li>
+ *   <li>{@code /oneblock debug declencher heatran|defense|ouvrir|rayquaza|deoxys} : déclenche un événement (test, plan de secours).</li>
  * </ul>
  */
 public final class OneBlockCommand {
@@ -111,6 +111,10 @@ public final class OneBlockCommand {
                                                     ? ok(ctx, "command.cobblemonskyblock.triggered")
                                                     : fail(ctx, "command.cobblemonskyblock.trigger_impossible");
                                         }))
+                                        .then(Commands.literal("rayquaza").executes(ctx -> withSpace(ctx, space ->
+                                                io.github.yanney.cobblemonskyblock.boss.RayquazaBoss.forceAppear(space)
+                                                        ? ok(ctx, "command.cobblemonskyblock.triggered")
+                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible"))))
                                         .then(Commands.literal("deoxys").executes(ctx -> withSpace(ctx, space ->
                                                 Meteorite.forceDeoxys(space)
                                                         ? ok(ctx, "command.cobblemonskyblock.triggered")

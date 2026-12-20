@@ -63,6 +63,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         SpacePortal.register();
         Meteorite.register();
         io.github.yanney.cobblemonskyblock.boss.HeatranLair.register();
+        io.github.yanney.cobblemonskyblock.boss.RayquazaBoss.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }

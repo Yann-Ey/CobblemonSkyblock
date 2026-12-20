@@ -38,5 +38,9 @@
   "message.cobblemonskyblock.heatran_rumble": "§6The lava starts to bubble… something stirs beneath.",
   "message.cobblemonskyblock.heatran": "§cHeatran bursts out of the lava!",
   "bossbar.cobblemonskyblock.heatran": "Heatran",
-  "command.cobblemonskyblock.nether_only": "This command only works in the Nether."
+  "command.cobblemonskyblock.nether_only": "This command only works in the Nether.",
+  "message.cobblemonskyblock.rayquaza": "§aA roar tears through the silence of Space… Rayquaza descends towards you!",
+  "message.cobblemonskyblock.rayquaza_mega": "§aRayquaza Mega Evolves!",
+  "message.cobblemonskyblock.beam_rises": "§5In the distance, a purple beam rises through Space…",
+  "bossbar.cobblemonskyblock.rayquaza": "Rayquaza"
 }

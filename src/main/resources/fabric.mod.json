@@ -28,6 +28,7 @@
     "cobblemon": ">=1.8.4"
   },
   "recommends": {
-    "modccc": "*"
+    "modccc": "*",
+    "mega_showdown": "*"
   }
 }
