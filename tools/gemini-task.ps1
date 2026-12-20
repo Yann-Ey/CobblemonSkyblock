@@ -72,7 +72,7 @@ try {
     } | ConvertTo-Json -Depth 5 | Set-Content -Path $settingsFile -Encoding UTF8
 
     $baseArgs = if ($Unsafe) { @("--dangerously-skip-permissions") } else { @("--mode", "accept-edits", "--sandbox", "--settings", $settingsFile) }
-    if ($Model) { $baseArgs += @("-m", $Model) }
+    if ($Model) { $baseArgs += @("--model", $Model) }
 
     $prompt = @"
 Tu es le codeur du projet. Respecte strictement AGENTS.md, GEMINI.md et docs/pitfalls.md.

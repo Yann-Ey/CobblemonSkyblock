@@ -34,17 +34,17 @@ foreach ($tool in @("gh", "agy")) {
 # Sécurité : le dépôt est public. On ne donne jamais à Gemini 
 # un texte écrit par quelqu'un d'autre que les comptes autorisés (injection de prompt).
 $AllowedAuthors = @("Yann-Ey")
-$pr = gh pr view $Pr --json title,body,author | ConvertFrom-Json
-if ($AllowedAuthors -notcontains $pr.author.login) { throw "PR #$Pr ouverte par $($pr.author.login) : refusée (auteur non autorisé)." }
+$prInfo = gh pr view $Pr --json title,body,author | ConvertFrom-Json
+if ($AllowedAuthors -notcontains $prInfo.author.login) { throw "PR #$Pr ouverte par $($prInfo.author.login) : refusée (auteur non autorisé)." }
 $diff = gh pr diff $Pr
 # Fichier de contexte dans le dépôt (ignoré par git) : Gemini n'a le droit de lire que le dépôt.
 $root = (git rev-parse --show-toplevel).Trim()
 New-Item -ItemType Directory -Force -Path (Join-Path $root ".gemini-tmp") | Out-Null
 $context = Join-Path $root ".gemini-tmp\review-$Pr.md"
 @"
-# PR #$Pr : $($pr.title)
+# PR #$Pr : $($prInfo.title)
 
-$($pr.body)
+$($prInfo.body)
 
 ## Diff
 ``````diff
@@ -72,7 +72,7 @@ $settingsFile = Join-Path $env:TEMP "agy-review-$Pr.json"
 @{ permissions = @{ allow = @("read_file($root)", "mcp(minecraft-modding/*)", "mcp(mcmodding/*)", "mcp(context7/*)", "mcp(modrinth/*)") } } |
     ConvertTo-Json -Depth 5 | Set-Content -Path $settingsFile -Encoding UTF8
 $geminiArgs = @("-p", $prompt, "--mode", "plan", "--settings", $settingsFile)
-if ($Model) { $geminiArgs += @("-m", $Model) }
+if ($Model) { $geminiArgs += @("--model", $Model) }
 $review = (agy @geminiArgs 2>&1) -join "`n"
 Remove-Item $settingsFile -ErrorAction SilentlyContinue
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($review)) {
