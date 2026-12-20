@@ -103,10 +103,8 @@ public final class OneBlockCommand {
                                             if (player.level().dimension() != Level.NETHER) {
                                                 return fail(ctx, "command.cobblemonskyblock.nether_only");
                                             }
-                                            // Le bassin : la case devant le joueur devient de la lave.
-                                            BlockPos pool = player.blockPosition().relative(player.getDirection(), 2);
                                             ServerLevel nether = (ServerLevel) player.level();
-                                            nether.setBlockAndUpdate(pool, net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+                                            BlockPos pool = io.github.yanney.cobblemonskyblock.boss.HeatranLair.digPool(nether, player);
                                             return io.github.yanney.cobblemonskyblock.boss.HeatranLair.start(nether, pool)
                                                     ? ok(ctx, "command.cobblemonskyblock.triggered")
                                                     : fail(ctx, "command.cobblemonskyblock.trigger_impossible");

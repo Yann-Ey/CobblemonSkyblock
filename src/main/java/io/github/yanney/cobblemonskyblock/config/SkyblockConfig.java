@@ -114,12 +114,15 @@ public final class SkyblockConfig {
     public String deoxysProperties = "deoxys level=80";
 
     /**
-     * Boss du Nether : la première fois qu'un joueur verse de la lave dans le Nether (monde One Block),
-     * le bassin bouillonne puis Heatran en sort. Propriétés Cobblemon du boss :
+     * Boss du Nether : quand un joueur est dans le Nether avec {@link #heatranEnderEyes} yeux de l'Ender sur lui
+     * (tout pour ouvrir le portail de l'Espace), un bassin de lave se creuse, bouillonne, et Heatran en sort.
+     * Propriétés Cobblemon du boss :
      */
     public String heatranProperties = "heatran level=50";
     /** Durée du bouillonnement avant l'apparition (ticks, 20 = 1 seconde). */
     public int heatranEmergeTicks = 100;
+    /** Nombre d'yeux de l'Ender à avoir sur soi dans le Nether pour réveiller Heatran. */
+    public int heatranEnderEyes = 12;
 
     /** Rayquaza : descend du ciel peu après la première arrivée dans l'Espace. */
     public String rayquazaProperties = "rayquaza level=80";

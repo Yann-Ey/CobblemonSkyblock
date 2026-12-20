@@ -9,3 +9,4 @@
 - 2026-12-20 — Portail violet étoilé + vague de Pokémon de l'espace ; météorite + faisceau violet ; Deoxys sort en cassant le cristal ; Heatran sort de la lave — Yann
 - 2026-12-20 — Cobblemon 1.8.4 (modèle de Rayquaza ; Heatran et Deoxys via Complete Cobblemon Collection) ; pas d'AllTheMons — Claude, accord Yann
 - 2026-12-20 — Tout en blocs Minecraft, pas de modèles 3D sauf nécessité (perf, style) — Yann
+- 2026-12-21 — Heatran surgit quand Yann a les 12 yeux de l'Ender sur lui dans le Nether (pas au 1er seau de lave, « bizarre ») — Yann

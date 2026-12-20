@@ -82,4 +82,4 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - Portail de l'Espace : cadre violet/améthyste + surface noire étoilée, activé avec les yeux de l'Ender.
 - Espace : ciel noir étoilé, plateforme d'arrivée (end stone + purpur).
 - Météorite : boule générée (obsidienne pleureuse, améthyste, magma), contour violet lumineux, particules, balise vanilla + verre violet pour le faisceau. Deoxys sort quand on casse le cristal violet au cœur (combat + barre de boss, capturable).
-- Heatran sort d'une flaque de lave dans le Nether. **Déclencheur (choix par défaut de Claude, réversible)** : le premier seau de lave versé dans le Nether → 5 s de bouillonnement → Heatran niv. 50 (config `heatranProperties`, `heatranEmergeTicks`).
+- Heatran sort d'une flaque de lave dans le Nether. **Déclencheur choisi par Yann (21/12)** : quand il est dans le Nether avec les 12 yeux de l'Ender sur lui (tout pour l'Espace), un bassin de lave se creuse près de lui → 5 s de bouillonnement → Heatran niv. 50 (config `heatranEnderEyes`, `heatranProperties`, `heatranEmergeTicks`).

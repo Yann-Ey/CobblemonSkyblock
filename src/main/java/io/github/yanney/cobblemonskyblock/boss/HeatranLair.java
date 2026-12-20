@@ -6,7 +6,6 @@ import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -21,11 +20,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.UUID;
@@ -34,7 +31,8 @@ import java.util.UUID;
  * Boss du Nether : Heatran sort d'un bassin de lave.
  *
  * <ol>
- *   <li>La première fois qu'un joueur verse un seau de lave dans le Nether (monde One Block)…</li>
+ *   <li>Dès qu'un joueur est dans le Nether avec tout ce qu'il faut pour l'Espace ({@code heatranEnderEyes}
+ *       yeux de l'Ender sur lui, 12 par défaut : choix de Yann), un bassin de lave se creuse près de lui…</li>
  *   <li>…le bassin bouillonne ({@code heatranEmergeTicks}) : flammes, grondements, message ;</li>
  *   <li>Heatran en sort (niveau 50 par défaut), avec une barre de boss. Il est capturable.</li>
  * </ol>
@@ -43,21 +41,34 @@ import java.util.UUID;
 public final class HeatranLair {
     private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_heatran";
     private static final PokemonBossBar BAR = new PokemonBossBar("bossbar.cobblemonskyblock.heatran", BossEvent.BossBarColor.RED, 64);
-    /** Joueur qui vient de verser de la lave : on cherche le bassin au tick suivant. */
-    private static UUID pendingPlayer;
-
     private HeatranLair() {}
 
     public static void register() {
-        UseItemCallback.EVENT.register((player, level, hand) -> {
-            ItemStack stack = player.getItemInHand(hand);
-            if (level instanceof ServerLevel server && level.dimension() == Level.NETHER
-                    && stack.is(Items.LAVA_BUCKET) && SpawnBalance.isOneBlock(server) && !state(server.getServer()).triggered) {
-                pendingPlayer = player.getUUID();
-            }
-            return InteractionResultHolder.pass(stack);
-        });
         ServerTickEvents.END_SERVER_TICK.register(HeatranLair::tick);
+    }
+
+    /** Le joueur a-t-il de quoi ouvrir le portail de l'Espace (assez d'yeux de l'Ender sur lui) ? */
+    private static boolean readyForSpace(ServerPlayer player) {
+        return player.getInventory().countItem(Items.ENDER_EYE) >= SkyblockConfig.get().heatranEnderEyes;
+    }
+
+    /**
+     * Creuse un bassin de lave (3x3, bord de netherrack) à quelques blocs du joueur, à hauteur de ses pieds,
+     * dans le vide : c'est de là que Heatran surgit.
+     */
+    public static BlockPos digPool(ServerLevel level, ServerPlayer player) {
+        BlockPos center = player.blockPosition().relative(player.getDirection(), 5).below();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                level.setBlockAndUpdate(center.offset(dx, -1, dz), Blocks.NETHERRACK.defaultBlockState());
+                level.setBlockAndUpdate(center.offset(dx, 0, dz), rim ? Blocks.NETHERRACK.defaultBlockState() : Blocks.LAVA.defaultBlockState());
+                for (int dy = 1; dy <= 3; dy++) {
+                    level.setBlockAndUpdate(center.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        return center;
     }
 
     /** Identifiant de Heatran une fois sorti (pour les tests et la barre de boss), sinon {@code null}. */
@@ -72,14 +83,15 @@ public final class HeatranLair {
 
     private static void tick(MinecraftServer server) {
         HeatranState s = state(server);
-        if (pendingPlayer != null) {
-            UUID id = pendingPlayer;
-            pendingPlayer = null;
+        // Toutes les 2 secondes : un joueur dans le Nether a-t-il tout pour l'Espace ? Alors Heatran surgit.
+        if (!s.triggered && server.getTickCount() % 40 == 0) {
             ServerLevel nether = server.getLevel(Level.NETHER);
-            if (!s.triggered && nether != null && nether.getEntity(id) instanceof ServerPlayer player) {
-                BlockPos lava = findLavaSource(nether, player.blockPosition());
-                if (lava != null) {
-                    start(nether, s, lava);
+            if (nether != null && SpawnBalance.isOneBlock(server.overworld())) {
+                for (ServerPlayer player : nether.players()) {
+                    if (!player.isSpectator() && readyForSpace(player)) {
+                        start(nether, s, digPool(nether, player));
+                        break;
+                    }
                 }
             }
         }
@@ -96,16 +108,6 @@ public final class HeatranLair {
         if (server.getTickCount() % 10 == 0) {
             BAR.update(level, () -> s.heatranId);
         }
-    }
-
-    /** La lave versée est à portée de bras : on cherche une source dans un cube de 6 blocs autour du joueur. */
-    private static BlockPos findLavaSource(ServerLevel level, BlockPos around) {
-        for (BlockPos pos : BlockPos.betweenClosed(around.offset(-6, -6, -6), around.offset(6, 6, 6))) {
-            if (level.getFluidState(pos).is(Fluids.LAVA) && level.getFluidState(pos).isSource()) {
-                return pos.immutable();
-            }
-        }
-        return null;
     }
 
     /** Lance le bouillonnement (aussi utilisé par la commande de debug). */
