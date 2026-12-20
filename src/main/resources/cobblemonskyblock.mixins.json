@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.yanney.cobblemonskyblock.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["SpawnablePositionMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

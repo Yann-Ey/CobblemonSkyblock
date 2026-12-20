@@ -6,3 +6,6 @@ run/
 .idea/
 .vscode/
 bin/
+# Maps téléchargées (non redistribuables : restent sur le PC de Yann)
+maps/
+*.rar
