@@ -38,11 +38,19 @@ public final class NetherArrival {
             return;
         }
         BlockPos feet = player.blockPosition();
-        BlockPos target = findSpotNextTo(destination, feet);
+        // Arrivée sans portail sous les pieds (téléportation, commande, portail d'un autre mod) :
+        // on pose le bloc SOUS le joueur, sinon il tombe dans le vide dès son arrivée.
+        BlockPos target = hasGroundBelow(destination, feet) ? findSpotNextTo(destination, feet) : feet.below();
         destination.setBlockAndUpdate(target,
                 StartingIsland.resolveBlock(SkyblockConfig.get().netherArrivalBlock, Blocks.NETHERRACK).defaultBlockState());
         player.addTag(ARRIVAL_TAG);
         CobblemonSkyblock.LOGGER.info("Bloc d'arrivée du Nether posé en {} pour {}", target, player.getName().getString());
+    }
+
+    /** Vrai s'il y a un bloc solide juste sous le joueur (le bas du cadre du portail, normalement). */
+    static boolean hasGroundBelow(ServerLevel level, BlockPos feet) {
+        BlockPos below = feet.below();
+        return !level.getBlockState(below).getCollisionShape(level, below).isEmpty();
     }
 
     /**
