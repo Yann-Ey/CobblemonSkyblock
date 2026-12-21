@@ -44,5 +44,6 @@
   "message.cobblemonskyblock.beam_rises": "§5Au loin, un faisceau violet s'élève dans l'Espace…",
   "bossbar.cobblemonskyblock.rayquaza": "Rayquaza",
   "command.cobblemonskyblock.no_hall": "Temple pas fini, ou aucune salle assez grande : le portail reste au sommet.",
-  "command.cobblemonskyblock.portal_moved": "Portail de l'Espace déplacé dans le temple (%s %s %s)."
+  "command.cobblemonskyblock.portal_moved": "Portail de l'Espace déplacé dans le temple (%s %s %s).",
+  "cobblemon.battle.fail.sandstorm": "Les vents violents protègent les Pokémon Vol !"
 }
