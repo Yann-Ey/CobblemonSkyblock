@@ -109,6 +109,9 @@ public final class SkyblockConfig {
      */
     public float maximumSpawnDistance = 10F;
 
+    /** Pas de Phantoms dans un monde One Block (gamerule doInsomnia à false) : choix de Yann, 21/12. */
+    public boolean disablePhantoms = true;
+
     /** Position et taille de la météorite de Deoxys dans l'Espace (loin de la plateforme d'arrivée). */
     public int meteoriteX = 0;
     public int meteoriteY = 110;

@@ -87,6 +87,10 @@ public final class StartingIsland {
         if (!(server.overworld().getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
             return;
         }
+        if (SkyblockConfig.get().disablePhantoms) {
+            // Sans bois, pas de lit sur 1 bloc : un Phantom à la 4e nuit = chute dans le vide.
+            server.getGameRules().getRule(GameRules.RULE_DOINSOMNIA).set(false, server);
+        }
         var config = Cobblemon.INSTANCE.getConfig();
         originalMinSpawnDistance = config.getMinimumSpawningZoneDistanceFromPlayer();
         config.setMinimumSpawningZoneDistanceFromPlayer(SkyblockConfig.get().minimumSpawnDistance);

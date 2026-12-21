@@ -40,6 +40,10 @@ public final class Preflight {
         float distance = Cobblemon.INSTANCE.getConfig().getMinimumSpawningZoneDistanceFromPlayer();
         checks.add(new Check(distance <= config.minimumSpawnDistance,
                 Component.translatable("preflight.cobblemonskyblock.spawn_distance", String.valueOf(distance))));
+        if (config.disablePhantoms) {
+            checks.add(new Check(!server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOINSOMNIA),
+                    Component.translatable("preflight.cobblemonskyblock.no_phantoms")));
+        }
         float maxDistance = Cobblemon.INSTANCE.getConfig().getMaximumSpawningZoneDistanceFromPlayer();
         checks.add(new Check(maxDistance <= Math.max(config.maximumSpawnDistance, config.minimumSpawnDistance + 1F),
                 Component.translatable("preflight.cobblemonskyblock.spawn_max_distance", String.valueOf(maxDistance))));
