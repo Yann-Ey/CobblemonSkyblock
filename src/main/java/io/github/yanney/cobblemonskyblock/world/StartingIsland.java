@@ -29,6 +29,7 @@ public final class StartingIsland {
 
     /** Valeur de Cobblemon avant notre réglage, remise à l'arrêt du serveur (-1 = pas touché). */
     private static float originalMinSpawnDistance = -1;
+    private static float originalMaxSpawnDistance = -1;
 
     private StartingIsland() {
     }
@@ -41,6 +42,10 @@ public final class StartingIsland {
             if (originalMinSpawnDistance >= 0) {
                 Cobblemon.INSTANCE.getConfig().setMinimumSpawningZoneDistanceFromPlayer(originalMinSpawnDistance);
                 originalMinSpawnDistance = -1;
+            }
+            if (originalMaxSpawnDistance >= 0) {
+                Cobblemon.INSTANCE.getConfig().setMaximumSpawningZoneDistanceFromPlayer(originalMaxSpawnDistance);
+                originalMaxSpawnDistance = -1;
             }
         });
     }
@@ -74,8 +79,9 @@ public final class StartingIsland {
 
     /**
      * Cobblemon refuse de faire apparaître un Pokémon à moins de 16 blocs du joueur : sur une île de
-     * quelques blocs, rien n'apparaîtrait jamais. Dans un monde One Block, on baisse cette distance
-     * (le temps de la partie seulement).
+     * quelques blocs, rien n'apparaîtrait jamais. Il cherche aussi jusqu'à 64 blocs du joueur : la zone
+     * tirée tombe presque toujours dans le vide. Dans un monde One Block, on rapproche les deux
+     * distances de l'île (le temps de la partie seulement).
      */
     private static void tuneCobblemonSpawning(MinecraftServer server) {
         if (!(server.overworld().getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
@@ -84,6 +90,9 @@ public final class StartingIsland {
         var config = Cobblemon.INSTANCE.getConfig();
         originalMinSpawnDistance = config.getMinimumSpawningZoneDistanceFromPlayer();
         config.setMinimumSpawningZoneDistanceFromPlayer(SkyblockConfig.get().minimumSpawnDistance);
+        originalMaxSpawnDistance = config.getMaximumSpawningZoneDistanceFromPlayer();
+        config.setMaximumSpawningZoneDistanceFromPlayer(
+                Math.max(SkyblockConfig.get().maximumSpawnDistance, SkyblockConfig.get().minimumSpawnDistance + 1F));
     }
 
     /**

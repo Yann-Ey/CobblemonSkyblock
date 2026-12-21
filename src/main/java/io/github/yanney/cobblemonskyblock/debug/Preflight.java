@@ -40,6 +40,9 @@ public final class Preflight {
         float distance = Cobblemon.INSTANCE.getConfig().getMinimumSpawningZoneDistanceFromPlayer();
         checks.add(new Check(distance <= config.minimumSpawnDistance,
                 Component.translatable("preflight.cobblemonskyblock.spawn_distance", String.valueOf(distance))));
+        float maxDistance = Cobblemon.INSTANCE.getConfig().getMaximumSpawningZoneDistanceFromPlayer();
+        checks.add(new Check(maxDistance <= Math.max(config.maximumSpawnDistance, config.minimumSpawnDistance + 1F),
+                Component.translatable("preflight.cobblemonskyblock.spawn_max_distance", String.valueOf(maxDistance))));
         ServerLevel space = server.getLevel(SpacePortal.SPACE);
         checks.add(new Check(space != null, Component.translatable("preflight.cobblemonskyblock.space")));
         if (space != null) {

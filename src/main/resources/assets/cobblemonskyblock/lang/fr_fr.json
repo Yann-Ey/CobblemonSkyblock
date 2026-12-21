@@ -45,5 +45,6 @@
   "bossbar.cobblemonskyblock.rayquaza": "Rayquaza",
   "command.cobblemonskyblock.no_hall": "Temple pas fini, ou aucune salle assez grande : le portail reste au sommet.",
   "command.cobblemonskyblock.portal_moved": "Portail de l'Espace déplacé dans le temple (%s %s %s).",
-  "cobblemon.battle.fail.sandstorm": "Les vents violents protègent les Pokémon Vol !"
+  "cobblemon.battle.fail.sandstorm": "Les vents violents protègent les Pokémon Vol !",
+  "preflight.cobblemonskyblock.spawn_max_distance": "Apparitions près de l'île (zone à %s blocs max.)"
 }

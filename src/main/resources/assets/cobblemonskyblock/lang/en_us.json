@@ -45,5 +45,6 @@
   "bossbar.cobblemonskyblock.rayquaza": "Rayquaza",
   "command.cobblemonskyblock.no_hall": "Temple not finished, or no hall big enough: the portal stays on top.",
   "command.cobblemonskyblock.portal_moved": "Space portal moved inside the temple (%s %s %s).",
-  "cobblemon.battle.fail.sandstorm": "The strong winds continue to protect Flying-type Pokémon!"
+  "cobblemon.battle.fail.sandstorm": "The strong winds continue to protect Flying-type Pokémon!",
+  "preflight.cobblemonskyblock.spawn_max_distance": "Spawns close to the island (zone at most %s blocks away)"
 }

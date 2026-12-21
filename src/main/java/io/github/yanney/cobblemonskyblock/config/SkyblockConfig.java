@@ -103,6 +103,12 @@ public final class SkyblockConfig {
     /** Distance minimale (blocs) entre le joueur et une apparition dans un monde One Block. Cobblemon met 16 : rien n'apparaîtrait sur une petite île. */
     public float minimumSpawnDistance = 0F;
 
+    /**
+     * Distance maximale (blocs) entre le joueur et la zone où Cobblemon tente une apparition, dans un monde One Block.
+     * Cobblemon met 64 : la zone tombe presque toujours dans le vide, loin de l'île (mesuré : 0,1 apparition par minute).
+     */
+    public float maximumSpawnDistance = 10F;
+
     /** Position et taille de la météorite de Deoxys dans l'Espace (loin de la plateforme d'arrivée). */
     public int meteoriteX = 0;
     public int meteoriteY = 110;
