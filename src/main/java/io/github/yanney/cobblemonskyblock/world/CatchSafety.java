@@ -6,6 +6,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 /**
  * « Une capture ne tombe pas dans le vide. »
@@ -18,6 +23,15 @@ import net.minecraft.world.phys.Vec3;
  * Pokémon (plus de rebond ni de chute) : Cobblemon lance alors les secousses sur place.</p>
  */
 public final class CatchSafety {
+
+    /** Pokémon en cours de capture → là où il était quand la Ball l'a touché, et depuis quand. */
+    private static final Map<PokemonEntity, Pending> PENDING = new HashMap<>();
+
+    /** Au-delà, on oublie (capture finie depuis longtemps). */
+    private static final long MAX_TICKS = 20 * 30;
+
+    private record Pending(EmptyPokeBallEntity ball, Vec3 position, long since) {
+    }
 
     private CatchSafety() {
     }
@@ -39,10 +53,44 @@ public final class CatchSafety {
                 if (ball.isNoGravity() && ball.getDeltaMovement().lengthSqr() < 1.0E-6) {
                     continue;
                 }
+                PokemonEntity target = ball.getCapturingPokemon();
+                if (target != null && !PENDING.containsKey(target)) {
+                    PENDING.put(target, new Pending(ball, target.position(), level.getGameTime()));
+                }
                 // Plus de rebond ni de chute : la Ball reste au-dessus de l'île.
                 ball.setDeltaMovement(Vec3.ZERO);
                 ball.setNoGravity(true);
             }
+        }
+        bringBackFreed(server);
+    }
+
+    /**
+     * Un Pokémon qui se libère réapparaissait à ~2 blocs, au-dessus du vide (mesuré : 3 fois sur 4).
+     * On le remet là où la Ball l'avait touché.
+     */
+    private static void bringBackFreed(MinecraftServer server) {
+        long now = server.overworld().getGameTime();
+        Iterator<Map.Entry<PokemonEntity, Pending>> it = PENDING.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<PokemonEntity, Pending> entry = it.next();
+            PokemonEntity pokemon = entry.getKey();
+            Pending pending = entry.getValue();
+            if (pokemon.isRemoved() || now - pending.since() > MAX_TICKS) {
+                it.remove();
+                continue;
+            }
+            EmptyPokeBallEntity ball = pending.ball();
+            boolean freed = ball.isRemoved()
+                    || ball.getCaptureState() == EmptyPokeBallEntity.CaptureState.BROKEN_FREE;
+            if (!freed || pokemon.isInvisible() || !pokemon.getPokemon().isWild()) {
+                continue;
+            }
+            if (pokemon.position().distanceToSqr(pending.position()) > 0.25) {
+                pokemon.teleportTo(pending.position().x, pending.position().y, pending.position().z);
+                pokemon.setDeltaMovement(Vec3.ZERO);
+            }
+            it.remove();
         }
     }
 }
