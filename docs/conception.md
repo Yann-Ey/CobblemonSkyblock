@@ -105,3 +105,4 @@ Grosses parties : Claude. Petites (textes, réglages, commandes de test, effets)
 - 21/12 (choix de Yann) : un Pokémon sauvage qui reste 3 min collé au joueur (1,5 bloc), hors combat/capture, disparaît dans un nuage (SquatterRemoval, config `squatterDespawnSeconds`, 0 = off). Les boss (persistants) ne sont jamais retirés. Rythme d'apparition inchangé.
 - 21/12 : plus d'apparition sur les feuilles en One Block (poids 0 dans SpawnablePositionMixin). Test S36 : avec l'arbre, Burmy 36/254, Onix 0, 0 pierre en 4 h, drops restés sur la canopée puis perdus dans le vide.
 - 21/12 (Yann) : apparitions sur les feuilles GARDÉES (il casse les feuilles pour récupérer les drops). Correctif 0a34819 annulé.
+- 21/12 22:06 (choix de Yann) : Racaillou et Nodulithe lâchent aussi 1-2 pierres (cobblestone) en One Block (RareDrops). Test S37 : 0 pierre en 2 h sans ça.
