@@ -6,17 +6,23 @@
         {
             "id": "cobblemonskyblock-aron",
             "pokemon": "aron",
-            "presets": ["natural"],
+            "presets": [
+                "natural"
+            ],
             "type": "pokemon",
             "spawnablePositionType": "grounded",
             "bucket": "common",
             "level": "8-33",
-            "weight": 4.5,
+            "weight": 36.0,
             "condition": {
-                "biomes": ["#cobblemon:is_overworld"]
+                "biomes": [
+                    "#cobblemon:is_overworld"
+                ]
             },
             "anticondition": {
-                "biomes": ["#cobblemon:is_deep_dark"]
+                "biomes": [
+                    "#cobblemon:is_deep_dark"
+                ]
             }
         }
     ]
