@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 
 /**
  * « Le premier arbre ne tue pas le joueur. »
@@ -39,22 +41,29 @@ public final class StuckRescue {
             if (!(level.getChunkSource().getGenerator() instanceof VoidChunkGenerator)) {
                 continue;
             }
-            BlockPos feet = player.blockPosition();
-            if (!isStuck(level, feet) && !isStuck(level, feet.above())) {
+            // isInWall teste toute la boîte autour des yeux, comme la suffocation de Minecraft :
+            // le joueur peut avoir les pieds dans l'air et la moitié du corps dans le tronc.
+            if (!player.isInWall()) {
                 continue;
             }
-            BlockPos free = findStandingSpot(level, feet);
+            BlockPos feet = player.blockPosition();
+            BlockPos free = null;
+            // On cherche au-dessus de chaque bloc touché par le joueur (son bloc, puis le tronc à côté).
+            AABB box = player.getBoundingBox().deflate(1.0E-3);
+            for (BlockPos column : BlockPos.betweenClosed(
+                    Mth.floor(box.minX), feet.getY(), Mth.floor(box.minZ),
+                    Mth.floor(box.maxX), feet.getY(), Mth.floor(box.maxZ))) {
+                free = findStandingSpot(level, column.immutable());
+                if (free != null) {
+                    break;
+                }
+            }
             if (free != null) {
                 player.teleportTo(free.getX() + 0.5, free.getY(), free.getZ() + 0.5);
                 player.setDeltaMovement(0, 0, 0);
                 CobblemonSkyblock.LOGGER.info("Joueur {} coincé en {} : remonté en {}", player.getName().getString(), feet, free);
             }
         }
-    }
-
-    /** Vrai si la case est un bloc qui étouffe (tronc, terre…). */
-    static boolean isStuck(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).isSuffocating(level, pos);
     }
 
     /** Première case au-dessus où les pieds et la tête sont libres et où il y a un sol. */
