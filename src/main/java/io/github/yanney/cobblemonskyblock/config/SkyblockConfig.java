@@ -112,6 +112,13 @@ public final class SkyblockConfig {
     /** Pas de Phantoms dans un monde One Block (gamerule doInsomnia à false) : choix de Yann, 21/12. */
     public boolean disablePhantoms = true;
 
+    /**
+     * Un Pokémon sauvage qui reste ce nombre de secondes collé au joueur, sans combat ni capture,
+     * disparaît (sur 1 bloc, il bloquait toutes les apparitions : 1 h 20 perdue en test). 0 = désactivé.
+     * Choix de Yann, 21/12.
+     */
+    public int squatterDespawnSeconds = 180;
+
     /** Position et taille de la météorite de Deoxys dans l'Espace (loin de la plateforme d'arrivée). */
     public int meteoriteX = 0;
     public int meteoriteY = 110;
