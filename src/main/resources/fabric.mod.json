@@ -15,10 +15,17 @@
   "entrypoints": {
     "main": [
       "io.github.yanney.cobblemonskyblock.CobblemonSkyblock"
+    ],
+    "client": [
+      "io.github.yanney.cobblemonskyblock.client.CobblemonSkyblockClient"
     ]
   },
   "mixins": [
-    "cobblemonskyblock.mixins.json"
+    "cobblemonskyblock.mixins.json",
+    {
+      "config": "cobblemonskyblock.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.16.0",

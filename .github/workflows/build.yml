@@ -21,6 +21,8 @@ jobs:
       - name: Contrôles déterministes (traductions, fichiers interdits, périmètre gemini/*)
         run: python3 tools/ci/check.py
       - run: ./gradlew build --stacktrace
+      - name: Refmap du jar (sinon crash dans un vrai jeu)
+        run: python3 tools/ci/check_jar.py
       - name: Tests en jeu automatiques (Fabric GameTest, serveur sans écran)
         run: ./gradlew runGametest --stacktrace
       - name: Rapports de tests

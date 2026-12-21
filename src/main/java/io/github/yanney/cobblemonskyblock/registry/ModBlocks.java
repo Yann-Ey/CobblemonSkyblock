@@ -1,6 +1,8 @@
 package io.github.yanney.cobblemonskyblock.registry;
 
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
+import io.github.yanney.cobblemonskyblock.space.MeteorBeamBlock;
+import io.github.yanney.cobblemonskyblock.space.MeteorBeamBlockEntity;
 import io.github.yanney.cobblemonskyblock.space.SpacePortalBlock;
 import io.github.yanney.cobblemonskyblock.space.SpacePortalFrameBlock;
 import net.minecraft.core.Registry;
@@ -9,11 +11,12 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
-/** Blocs du mod : le cadre et la surface du portail de l'Espace. */
+/** Blocs du mod : le cadre et la surface du portail de l'Espace, la source du faisceau de la météorite. */
 public final class ModBlocks {
     public static final SpacePortalFrameBlock SPACE_PORTAL_FRAME = register("space_portal_frame",
             new SpacePortalFrameBlock(BlockBehaviour.Properties.of()
@@ -31,6 +34,20 @@ public final class ModBlocks {
                     .strength(-1.0F, 3600000.0F)
                     .noLootTable()
                     .pushReaction(PushReaction.BLOCK)), false);
+
+    /** Source invisible du faisceau de la météorite (incassable, on passe au travers). */
+    public static final MeteorBeamBlock METEOR_BEAM = register("meteor_beam",
+            new MeteorBeamBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noOcclusion()
+                    .lightLevel(state -> 15)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .pushReaction(PushReaction.BLOCK)), false);
+
+    public static final BlockEntityType<MeteorBeamBlockEntity> METEOR_BEAM_ENTITY = Registry.register(
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, CobblemonSkyblock.id("meteor_beam"),
+            BlockEntityType.Builder.of(MeteorBeamBlockEntity::new, METEOR_BEAM).build(null));
 
     private ModBlocks() {}
 

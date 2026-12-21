@@ -17,3 +17,6 @@
 
 ## Méga-Évolution d'un Pokémon sauvage (2026-12-21)
 `MegaGimmick.megaEvolveInBattle` ne change que le **modèle** : Showdown garde le Rayquaza normal (Air Lock, stats normales). La vraie Méga passe par Showdown : le Pokémon doit pouvoir méga-évoluer (Rayquaza : connaître **Draco-Ascension**) et son camp doit envoyer le choix `move N mega`. L'IA de Cobblemon n'utilise jamais les gimmicks → `BattleActorMixin` ajoute `gimmickID = "mega"` à la première attaque de Rayquaza.
+
+## Mixin client sans refmap = crash dans le vrai jeu (2026-12-21)
+Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client-<nom>-refmap.json`). Un mixin client déclaré dans la config du source set main utilise le refmap main, où il n'est pas : le jeu de test marche (noms lisibles), le vrai jeu plante. Les mixins client vont dans `src/client/resources/cobblemonskyblock.client.mixins.json`. `tools/ci/check_jar.py` le vérifie dans la CI. Toujours tester le .jar final dans un vrai profil avant tournage.

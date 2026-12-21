@@ -55,6 +55,71 @@ public final class SpacePortal {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(SpacePortal::tick);
+        ServerTickEvents.END_SERVER_TICK.register(SpacePortal::aura);
+    }
+
+    /**
+     * Décor autour du portail, pour qu'il ne soit pas « tout seul dans le sol » : estrade de purpur bordée
+     * d'obsidienne pleureuse, 4 colonnes coiffées de barres de l'End, grappes d'améthyste. Ne pose rien
+     * là où il y a déjà un bloc (on ne casse pas le temple), sauf le sol de l'estrade.
+     */
+    static void decorate(ServerLevel level, BlockPos center) {
+        BlockPos floor = center.below();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                if (ring <= 1) {
+                    continue; // sous le trou du portail : on garde le sol du temple
+                }
+                BlockPos f = floor.offset(dx, 0, dz);
+                if (level.getBlockState(f).isAir()) {
+                    continue; // pas de sol à cet endroit (bord de salle) : on n'ajoute pas de plancher dans le vide
+                }
+                level.setBlock(f, (ring == 4 ? Blocks.CRYING_OBSIDIAN : Blocks.PURPUR_BLOCK).defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        for (int[] c : new int[][]{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) {
+            BlockPos base = center.offset(c[0], 0, c[1]);
+            if (!level.getBlockState(base).isAir() || !level.getBlockState(base.above(3)).isAir()) {
+                continue;
+            }
+            level.setBlock(base, Blocks.PURPUR_PILLAR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(base.above(), Blocks.PURPUR_PILLAR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(base.above(2), Blocks.PURPUR_PILLAR.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(base.above(3), Blocks.END_ROD.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int[] c : new int[][]{{-4, 0}, {4, 0}, {0, -4}, {0, 4}}) {
+            BlockPos p = center.offset(c[0], 0, c[1]);
+            if (level.getBlockState(p).isAir()) {
+                level.setBlock(p, Blocks.AMETHYST_CLUSTER.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /** Particules autour du portail quand un joueur est à moins de 48 blocs : ça « respire » même fermé. */
+    private static void aura(MinecraftServer server) {
+        if (server.getTickCount() % 5 != 0) {
+            return;
+        }
+        ServerLevel overworld = server.overworld();
+        PortalState state = state(overworld);
+        if (!state.hasPortal) {
+            return;
+        }
+        BlockPos c = state.center;
+        boolean near = false;
+        for (ServerPlayer p : overworld.players()) {
+            near |= p.blockPosition().closerThan(c, 48);
+        }
+        if (!near) {
+            return;
+        }
+        double x = c.getX() + 0.5, y = c.getY() + 0.2, z = c.getZ() + 0.5;
+        overworld.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y + 0.5, z, state.open ? 12 : 4, 1.0, 0.3, 1.0, 0.02);
+        overworld.sendParticles(ParticleTypes.END_ROD, x, y + 1.5, z, 1, 1.5, 1.0, 1.5, 0.01);
+        for (int[] k : new int[][]{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) {
+            overworld.sendParticles(ParticleTypes.PORTAL, c.getX() + k[0] + 0.5, c.getY() + 3.8, c.getZ() + k[1] + 0.5, 2, 0.1, 0.2, 0.1, 0.3);
+        }
     }
 
     private static PortalState state(ServerLevel overworld) {
@@ -131,6 +196,7 @@ public final class SpacePortal {
         }
         removeExisting(level);
         build(level, floor.above());
+        decorate(level, floor.above());
         return floor.above();
     }
 

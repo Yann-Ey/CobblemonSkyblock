@@ -173,31 +173,17 @@ public final class Meteorite {
         if (s.beamOn) {
             return;
         }
-        // 9 balises en carré (3x3) sur une couche de fer 5x5 : un faisceau 3 fois plus large, visible de la plateforme.
-        // Sous le sol de la grotte, au fond (côté opposé au tunnel) : le faisceau traverse la grotte, visible de l'intérieur.
-        BlockPos beacon = s.center.offset(0, -3, Math.max(4, SkyblockConfig.get().meteoriteHallRadius - 4));
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                space.setBlock(beacon.offset(x, -1, z), Blocks.IRON_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-            }
-        }
-        int top = SkyblockConfig.get().meteoriteRadius + 10;
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                BlockPos b = beacon.offset(x, 0, z);
-                space.setBlock(b, Blocks.BEACON.defaultBlockState(), Block.UPDATE_ALL);
-                // Tous les blocs pleins au-dessus deviennent du verre violet : le faisceau sort teinté de violet.
-                for (int y = 2; y <= top; y++) {
-                    if (!space.getBlockState(b.above(y)).isAir()) {
-                        space.setBlock(b.above(y), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
-                    }
-                }
-                // Au moins un verre violet pour colorer le faisceau, même si la colonne était vide.
-                space.setBlock(b.above(), Blocks.PURPLE_STAINED_GLASS.defaultBlockState(), Block.UPDATE_ALL);
-            }
-        }
+        // Pas de balise : un bloc invisible sous le sol de la grotte, et le client dessine le faisceau
+        // (voir MeteorBeamRenderer). Il traverse la grotte et sort par le haut de la météorite.
+        BlockPos source = beamSource(s.center);
+        space.setBlock(source, io.github.yanney.cobblemonskyblock.registry.ModBlocks.METEOR_BEAM.defaultBlockState(), Block.UPDATE_ALL);
         s.beamOn = true;
         s.setDirty();
+    }
+
+    /** Sous le sol de la grotte, au fond (côté opposé au tunnel). */
+    static BlockPos beamSource(BlockPos center) {
+        return center.offset(0, -2, Math.max(4, SkyblockConfig.get().meteoriteHallRadius - 4));
     }
 
     /** Debug / Réalisateur : fait sortir Deoxys sans casser le cristal. */
@@ -249,11 +235,22 @@ public final class Meteorite {
         if (!s.generated || s.deoxysReleased) {
             return;
         }
-        int radius = SkyblockConfig.get().meteoriteRadius;
+        // Lueur violette sur la SURFACE de la météorite (pas à l'intérieur de la roche, où on ne la voyait plus
+        // en s'approchant) : des points tirés au hasard sur une sphère juste au-dessus de la croûte.
+        double shell = SkyblockConfig.get().meteoriteRadius + 1.5;
+        RandomSource random = space.getRandom();
         for (ServerPlayer p : space.players()) {
-            if (p.blockPosition().closerThan(s.center, 256)) {
-                space.sendParticles(p, PURPLE, true, s.center.getX() + 0.5, s.center.getY() + 0.5, s.center.getZ() + 0.5,
-                        25, radius * 0.6, radius * 0.6, radius * 0.6, 0.02);
+            if (!p.blockPosition().closerThan(s.center, 320)) {
+                continue;
+            }
+            for (int i = 0; i < 60; i++) {
+                double u = random.nextDouble() * 2 - 1;
+                double theta = random.nextDouble() * Math.PI * 2;
+                double r = Math.sqrt(1 - u * u);
+                double x = s.center.getX() + 0.5 + shell * r * Math.cos(theta);
+                double y = s.center.getY() + 0.5 + shell * u / Math.sqrt(1.15);
+                double z = s.center.getZ() + 0.5 + shell * r * Math.sin(theta);
+                space.sendParticles(p, PURPLE, true, x, y, z, 1, 0.3, 0.3, 0.3, 0.0);
             }
         }
     }
