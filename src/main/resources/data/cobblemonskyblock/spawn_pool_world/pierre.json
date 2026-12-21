@@ -35,7 +35,7 @@
             "spawnablePositionType": "grounded",
             "bucket": "common",
             "level": "10-25",
-            "weight": 18.0,
+            "weight": 54.0,
             "condition": {
                 "biomes": [
                     "#cobblemon:is_overworld"

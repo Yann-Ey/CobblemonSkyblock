@@ -47,10 +47,12 @@ public final class StuckRescue {
                 continue;
             }
             BlockPos feet = player.blockPosition();
-            BlockPos free = null;
+            // D'abord une place libre à côté, sur l'île (même hauteur ou un peu plus haut) ;
+            // sinon, au-dessus (en haut de l'arbre quand l'île n'a qu'un bloc).
+            BlockPos free = findNearbySpot(level, feet);
             // On cherche au-dessus de chaque bloc touché par le joueur (son bloc, puis le tronc à côté).
             AABB box = player.getBoundingBox().deflate(1.0E-3);
-            for (BlockPos column : BlockPos.betweenClosed(
+            for (BlockPos column : free != null ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(
                     Mth.floor(box.minX), feet.getY(), Mth.floor(box.minZ),
                     Mth.floor(box.maxX), feet.getY(), Mth.floor(box.maxZ))) {
                 free = findStandingSpot(level, column.immutable());
@@ -64,6 +66,40 @@ public final class StuckRescue {
                 CobblemonSkyblock.LOGGER.info("Joueur {} coincé en {} : remonté en {}", player.getName().getString(), feet, free);
             }
         }
+    }
+
+    /** Rayon horizontal où l'on cherche une place sur l'île avant de remonter. */
+    private static final int NEARBY_RADIUS = 3;
+
+    /** Place libre la plus proche autour du joueur, sur un sol, à sa hauteur ou jusqu'à 2 blocs plus haut. */
+    static BlockPos findNearbySpot(ServerLevel level, BlockPos feet) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (int dy = 0; dy <= 2; dy++) {
+            for (int dx = -NEARBY_RADIUS; dx <= NEARBY_RADIUS; dx++) {
+                for (int dz = -NEARBY_RADIUS; dz <= NEARBY_RADIUS; dz++) {
+                    BlockPos pos = feet.offset(dx, dy, dz);
+                    if (!standable(level, pos)) {
+                        continue;
+                    }
+                    double dist = dx * dx + dz * dz + dy * dy * 4.0;
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        best = pos;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Pieds et tête libres, sol solide dessous (pas de feuilles : on ne veut pas poser le joueur sur la canopée). */
+    static boolean standable(ServerLevel level, BlockPos pos) {
+        var below = level.getBlockState(pos.below());
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                && !below.getCollisionShape(level, pos.below()).isEmpty()
+                && !below.is(net.minecraft.tags.BlockTags.LEAVES);
     }
 
     /** Première case au-dessus où les pieds et la tête sont libres et où il y a un sol. */

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:wooden_slabs",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone_slab",
+    "minecraft:mossy_cobblestone"
+  ]
+}
