@@ -35,7 +35,29 @@
             "spawnablePositionType": "grounded",
             "bucket": "common",
             "level": "10-25",
-            "weight": 54.0,
+            "weight": 108.0,
+            "condition": {
+                "biomes": [
+                    "#cobblemon:is_overworld"
+                ]
+            },
+            "anticondition": {
+                "biomes": [
+                    "#cobblemon:is_deep_dark"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-stonjourner",
+            "pokemon": "stonjourner",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "15-25",
+            "weight": 36.0,
             "condition": {
                 "biomes": [
                     "#cobblemon:is_overworld"
