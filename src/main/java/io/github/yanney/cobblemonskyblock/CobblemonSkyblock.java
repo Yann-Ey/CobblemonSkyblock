@@ -56,6 +56,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         StartingIsland.register();
         StarterKit.register();
         NetherArrival.register();
+        io.github.yanney.cobblemonskyblock.world.StuckRescue.register();
         SpawnBalance.register();
         RareDrops.register();
         TemplePlacer.register();
