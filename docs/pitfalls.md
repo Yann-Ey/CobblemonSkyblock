@@ -14,3 +14,6 @@
 - **Un défenseur introuvable n'est pas forcément vaincu** : il peut être dans un chunk déchargé (`areEntitiesLoaded`).
 - **GameTest** : deux tests qui touchent le même état global (portail, météorite) doivent avoir des `batch` différents, sinon ils tournent en même temps et se marchent dessus.
 - **Pokémon volant créé par le mod** : il peut cesser de voler et tomber dans le vide → `setBehaviourFlag(FLYING, true)` + un sol sous lui + remise en place s'il tombe.
+
+## Méga-Évolution d'un Pokémon sauvage (2026-12-21)
+`MegaGimmick.megaEvolveInBattle` ne change que le **modèle** : Showdown garde le Rayquaza normal (Air Lock, stats normales). La vraie Méga passe par Showdown : le Pokémon doit pouvoir méga-évoluer (Rayquaza : connaître **Draco-Ascension**) et son camp doit envoyer le choix `move N mega`. L'IA de Cobblemon n'utilise jamais les gimmicks → `BattleActorMixin` ajoute `gimmickID = "mega"` à la première attaque de Rayquaza.

@@ -6,7 +6,8 @@
   "mixins": [
     "EnderEyeItemMixin",
     "SpawnablePositionMixin",
-    "PrimaryLevelDataMixin"
+    "PrimaryLevelDataMixin",
+    "BattleActorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

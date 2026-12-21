@@ -131,6 +131,7 @@ public final class SkyblockConfig {
     /** Délai entre l'arrivée dans l'Espace et l'apparition de Rayquaza (ticks). */
     public int rayquazaDelayTicks = 200;
     /** Délai après le début du combat avant la Méga-Évolution (ticks). Nécessite Mega Showdown. */
+    /** Inutilisé depuis la v0.1 : Rayquaza méga-évolue à sa première attaque (choix « mega » envoyé à Showdown). */
     public int rayquazaMegaDelayTicks = 60;
 
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */

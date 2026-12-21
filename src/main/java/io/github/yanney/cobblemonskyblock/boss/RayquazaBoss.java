@@ -1,5 +1,9 @@
 package io.github.yanney.cobblemonskyblock.boss;
 
+import com.cobblemon.mod.common.battles.ShowdownActionResponse;
+
+import com.cobblemon.mod.common.battles.MoveActionResponse;
+
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
@@ -48,9 +52,8 @@ public final class RayquazaBoss {
     private static final PokemonBossBar BAR = new PokemonBossBar("bossbar.cobblemonskyblock.rayquaza", BossEvent.BossBarColor.GREEN, 96);
 
     /** Combat en cours contre Rayquaza, en attente de la Méga-Évolution. */
-    private static PokemonBattle pendingBattle;
-    private static BattlePokemon pendingPokemon;
-    private static long megaAtTick;
+    /** Rayquaza (uuid du Pokémon) qui doit méga-évoluer à sa prochaine attaque, dans le combat en cours. */
+    private static java.util.UUID megaTarget;
 
     private RayquazaBoss() {}
 
@@ -101,9 +104,6 @@ public final class RayquazaBoss {
         if (s.appearAt > 0 && s.rayquazaId == null && !s.defeated && space.getGameTime() >= s.appearAt) {
             appear(space, s);
         }
-        if (pendingBattle != null && server.getTickCount() >= megaAtTick) {
-            megaEvolve(space);
-        }
         if (server.getTickCount() % 10 == 0 && s.rayquazaId != null && !s.defeated) {
             BAR.update(space, () -> s.rayquazaId);
             // K.O. ou disparu alors que la zone est chargée : on ne bloque pas la suite de l'aventure.
@@ -116,6 +116,9 @@ public final class RayquazaBoss {
                     rayquaza.setBehaviourFlag(PokemonBehaviourFlag.FLYING, true);
                 }
                 s.lastPos = rayquaza.blockPosition();
+                if (!rayquaza.isBattling()) {
+                    ensureDragonAscent(rayquaza.getPokemon());
+                }
                 if (rayquaza.getPokemon().isFainted() || !rayquaza.isAlive()) {
                     finish(server, s);
                 }
@@ -132,6 +135,7 @@ public final class RayquazaBoss {
         PokemonEntity rayquaza = PokemonProperties.Companion.parse(config.rayquazaProperties).createEntity(space, null);
         rayquaza.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 180F, 0F);
         rayquaza.setPersistenceRequired();
+        ensureDragonAscent(rayquaza.getPokemon());
         // Il vole dès son arrivée ; s'il se pose, c'est sur l'arène (jamais dans le vide).
         rayquaza.setBehaviourFlag(PokemonBehaviourFlag.FLYING, true);
         if (!space.addFreshEntity(rayquaza)) {
@@ -207,37 +211,62 @@ public final class RayquazaBoss {
         for (BattleActor actor : battle.getActors()) {
             for (BattlePokemon bp : actor.getPokemonList()) {
                 if (s.pokemonId.equals(bp.getOriginalPokemon().getUuid())) {
-                    pendingBattle = battle;
-                    pendingPokemon = bp;
-                    megaAtTick = server.getTickCount() + Math.max(1, SkyblockConfig.get().rayquazaMegaDelayTicks);
+                    megaTarget = MegaShowdownCompat.isLoaded() ? s.pokemonId : null;
                     return;
                 }
             }
         }
     }
 
-    private static void megaEvolve(ServerLevel space) {
-        PokemonBattle battle = pendingBattle;
-        BattlePokemon bp = pendingPokemon;
-        pendingBattle = null;
-        pendingPokemon = null;
-        if (battle.getEnded() || !MegaShowdownCompat.isLoaded()) {
+    /**
+     * Appelé (mixin) quand un camp envoie ses choix à Showdown. Rayquaza sauvage : sa première attaque se fait
+     * avec la Méga-Évolution, comme un dresseur qui appuie sur « Méga ». C'est Showdown qui le transforme
+     * (vrai Méga-Rayquaza en combat : Delta Stream, stats Méga) et Mega Showdown qui change le modèle.
+     * Il faut que Rayquaza connaisse Draco-Ascension (ajoutée à son apparition).
+     */
+    public static void onActionResponses(BattleActor actor, java.util.List<? extends ShowdownActionResponse> responses) {
+        java.util.UUID target = megaTarget;
+        if (target == null || actor.getRequest() == null) {
             return;
         }
-        try {
-            MegaShowdownCompat.megaEvolveInBattle(bp.getEffectedPokemon(), bp);
-        } catch (RuntimeException | LinkageError e) {
-            // Une autre version de Mega Showdown : on ne fait pas planter le combat pour autant.
-            CobblemonSkyblock.LOGGER.error("Méga-Évolution de Rayquaza impossible", e);
+        java.util.List<com.cobblemon.mod.common.battles.ShowdownMoveset> active = actor.getRequest().getActive();
+        if (active == null) {
             return;
         }
-        PokemonEntity entity = bp.getEntity();
-        if (entity != null) {
-            space.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2, entity.getZ(), 200, 3, 3, 3, 0.3);
-            space.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3.0F, 0.6F);
+        for (int i = 0; i < responses.size() && i < actor.getActivePokemon().size() && i < active.size(); i++) {
+            BattlePokemon bp = actor.getActivePokemon().get(i).getBattlePokemon();
+            if (bp == null || !target.equals(bp.getOriginalPokemon().getUuid())) {
+                continue;
+            }
+            if (responses.get(i) instanceof MoveActionResponse move && move.getGimmickID() == null && active.get(i).getCanMegaEvo()) {
+                move.setGimmickID("mega");
+                megaTarget = null;
+                PokemonEntity entity = bp.getEntity();
+                if (entity != null && entity.level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY() + 2, entity.getZ(), 200, 3, 3, 3, 0.3);
+                    level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3.0F, 0.6F);
+                }
+                for (ServerPlayer p : actor.getBattle().getPlayers()) {
+                    p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza_mega"));
+                }
+                CobblemonSkyblock.LOGGER.info("Rayquaza méga-évolue (choix « mega » envoyé à Showdown)");
+            }
         }
-        for (ServerPlayer p : battle.getPlayers()) {
-            p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza_mega"));
+    }
+
+    /** Draco-Ascension (Dragon Ascent) : sans elle, Showdown refuse la Méga-Évolution de Rayquaza. */
+    static void ensureDragonAscent(com.cobblemon.mod.common.pokemon.Pokemon pokemon) {
+        if (!MegaShowdownCompat.isLoaded()) {
+            return;
+        }
+        for (com.cobblemon.mod.common.api.moves.Move m : pokemon.getMoveSet().getMoves()) {
+            if (m.getName().equals("dragonascent")) {
+                return;
+            }
+        }
+        com.cobblemon.mod.common.api.moves.MoveTemplate template = com.cobblemon.mod.common.api.moves.Moves.getByName("dragonascent");
+        if (template != null) {
+            pokemon.getMoveSet().setMove(3, template.create());
         }
     }
 
