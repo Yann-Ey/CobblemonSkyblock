@@ -40,6 +40,8 @@ import org.joml.Vector3f;
 public final class Meteorite {
     private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_meteorite";
     private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(0.65F, 0.2F, 1.0F), 1.6F);
+    /** Lueur de surface : poussière de taille maximale (4), d'un violet plus clair pour ressortir sur le noir. */
+    private static final DustParticleOptions AURA = new DustParticleOptions(new Vector3f(0.8F, 0.45F, 1.0F), 4.0F);
 
     private Meteorite() {}
 
@@ -224,7 +226,7 @@ public final class Meteorite {
 
     /** Particules violettes autour de la météorite tant que Deoxys est dedans (seulement si un joueur est proche). */
     private static void ambient(MinecraftServer server) {
-        if (server.getTickCount() % 10 != 0) {
+        if (server.getTickCount() % 4 != 0) {
             return;
         }
         ServerLevel space = server.getLevel(SpacePortal.SPACE);
@@ -237,20 +239,21 @@ public final class Meteorite {
         }
         // Lueur violette sur la SURFACE de la météorite (pas à l'intérieur de la roche, où on ne la voyait plus
         // en s'approchant) : des points tirés au hasard sur une sphère juste au-dessus de la croûte.
-        double shell = SkyblockConfig.get().meteoriteRadius + 1.5;
+        double shell = SkyblockConfig.get().meteoriteRadius + 2.5;
         RandomSource random = space.getRandom();
         for (ServerPlayer p : space.players()) {
             if (!p.blockPosition().closerThan(s.center, 320)) {
                 continue;
             }
-            for (int i = 0; i < 60; i++) {
+            for (int i = 0; i < 160; i++) {
                 double u = random.nextDouble() * 2 - 1;
                 double theta = random.nextDouble() * Math.PI * 2;
                 double r = Math.sqrt(1 - u * u);
                 double x = s.center.getX() + 0.5 + shell * r * Math.cos(theta);
                 double y = s.center.getY() + 0.5 + shell * u / Math.sqrt(1.15);
                 double z = s.center.getZ() + 0.5 + shell * r * Math.sin(theta);
-                space.sendParticles(p, PURPLE, true, x, y, z, 1, 0.3, 0.3, 0.3, 0.0);
+                // Grosses poussières violettes (taille max) + quelques étincelles blanches lumineuses dans le noir.
+                space.sendParticles(p, i % 8 == 0 ? ParticleTypes.END_ROD : AURA, true, x, y, z, 1, 0.4, 0.4, 0.4, 0.0);
             }
         }
     }
