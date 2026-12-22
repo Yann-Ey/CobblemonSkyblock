@@ -4,6 +4,7 @@
   "package": "io.github.yanney.cobblemonskyblock.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "MissingAnimationMixin",
     "WorldOpenFlowsMixin"
   ],
   "injectors": {
