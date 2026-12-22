@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Cobblemon One Block",
   "description": "Un seul bloc au-dessus du vide : tout vient des Pokémon. Nether à un bloc, temple céleste, Espace, Méga-Rayquaza et Deoxys.",
+  "icon": "assets/cobblemonskyblock/icon.png",
   "authors": [
     "Yann-Ey"
   ],
