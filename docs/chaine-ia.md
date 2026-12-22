@@ -15,6 +15,8 @@ Idée / vidéo US ──► Claude : fiche du mod + découpage en issues
                  Fusion dans main ──► test en jeu sur ton PC
 ```
 
+**Porte de fusion :** pas de fusion si le check `build` est rouge ou absent, et un run qui échoue en moins de 30 secondes se diagnostique avant toute nouvelle version (détail dans `AGENTS.md`).
+
 - **Claude = architecte + gros œuvre + relecteur.** Il cadre le mod (fiche de conception), code lui-même l'infrastructure et les grosses fonctionnalités (structure, réseau client/serveur, config, logique de jeu centrale), puis découpe le reste en petites issues précises avec critères d'acceptation. Il relit chaque PR de Gemini, renvoie la tâche s'il y a un défaut, corrige et fusionne.
 - **Gemini = codeur des petites fonctionnalités.** Une fois l'infra en place, il prend une petite issue (un objet, une commande, un texte, un réglage, un écran simple), code en suivant `GEMINI.md`, fait un commit commenté.
 - **GitHub = le point central.** Tout passe par issues et PR, donc tout est tracé et réversible.
