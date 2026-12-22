@@ -8,7 +8,8 @@
     "fabric-gametest": [
       "io.github.yanney.cobblemonskyblock.gametest.SpacePortalGameTest",
       "io.github.yanney.cobblemonskyblock.gametest.HeatranGameTest",
-      "io.github.yanney.cobblemonskyblock.gametest.HudGameTest"
+      "io.github.yanney.cobblemonskyblock.gametest.HudGameTest",
+      "io.github.yanney.cobblemonskyblock.gametest.SpawnRoomGameTest"
     ]
   },
   "depends": {
