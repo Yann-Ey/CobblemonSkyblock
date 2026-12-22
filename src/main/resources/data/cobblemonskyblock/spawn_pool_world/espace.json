@@ -1,0 +1,228 @@
+{
+    "enabled": true,
+    "neededInstalledMods": [],
+    "neededUninstalledMods": [],
+    "spawns": [
+        {
+            "id": "cobblemonskyblock-espace-clefable",
+            "pokemon": "clefable",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "55-65",
+            "weight": 4,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-lunatone",
+            "pokemon": "lunatone",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "55-65",
+            "weight": 4,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-solrock",
+            "pokemon": "solrock",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "55-65",
+            "weight": 4,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-bronzong",
+            "pokemon": "bronzong",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "55-65",
+            "weight": 3,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-beheeyem",
+            "pokemon": "beheeyem",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "common",
+            "level": "55-65",
+            "weight": 3,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-minior",
+            "pokemon": "minior",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 3,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-starmie",
+            "pokemon": "starmie",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 3,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-xatu",
+            "pokemon": "xatu",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 3,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-sigilyph",
+            "pokemon": "sigilyph",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 2,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-chimecho",
+            "pokemon": "chimecho",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 2,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-musharna",
+            "pokemon": "musharna",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "uncommon",
+            "level": "55-65",
+            "weight": 2,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-porygon2",
+            "pokemon": "porygon2",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "rare",
+            "level": "55-65",
+            "weight": 1.5,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        },
+        {
+            "id": "cobblemonskyblock-espace-metang",
+            "pokemon": "metang",
+            "presets": [
+                "natural"
+            ],
+            "type": "pokemon",
+            "spawnablePositionType": "grounded",
+            "bucket": "rare",
+            "level": "55-65",
+            "weight": 1.5,
+            "condition": {
+                "biomes": [
+                    "cobblemonskyblock:espace"
+                ]
+            }
+        }
+    ]
+}

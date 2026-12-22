@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemonskyblock",
+  "version": "${version}",
+  "name": "Cobblemon One Block",
+  "description": "Un seul bloc au-dessus du vide : tout vient des Pokémon. Nether à un bloc, temple céleste, Espace, Méga-Rayquaza et Deoxys.",
+  "authors": [
+    "Yann-Ey"
+  ],
+  "contact": {
+    "sources": "https://github.com/Yann-Ey/CobblemonSkyblock"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.yanney.cobblemonskyblock.CobblemonSkyblock"
+    ],
+    "client": [
+      "io.github.yanney.cobblemonskyblock.client.CobblemonSkyblockClient"
+    ]
+  },
+  "mixins": [
+    "cobblemonskyblock.mixins.json",
+    {
+      "config": "cobblemonskyblock.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.4"
+  },
+  "recommends": {
+    "modccc": "*",
+    "mega_showdown": "*"
+  }
+}
