@@ -3,10 +3,10 @@
 Règle : un test est **OK** seulement avec une preuve (capture d'écran ou ligne de log). Sinon il est **KO** ou **NON TESTÉ**.
 Chaque test donne : résultat, preuve, extrait de log exact en cas d'erreur.
 Jeu de test : `gradlew runClient`, Java 21, `run\config\cobblemonskyblock\temple.nbt` présent, YAMC dans `run\mods`.
-Monde neuf de type « Cobblemon One Block » à chaque série. Ne jamais recompiler pendant que le jeu tourne.
+Monde neuf de type « One Block Cobblemon » à chaque série. Ne jamais recompiler pendant que le jeu tourne.
 
 ## Série A — Départ (Gemini)
-- A1. Création du monde : type « Cobblemon One Block » présent, **pas** d'avertissement « fonctionnalités expérimentales ».
+- A1. Création du monde : type « One Block Cobblemon » choisi d'office, **pas** d'avertissement « fonctionnalités expérimentales ».
 - A2. Monde vide, un bloc d'herbe en 0,64,0, joueur debout dessus.
 - A3. 10 Poké Balls à la 1re connexion, pas de second kit après déco/reco.
 - A4. Mort volontaire (`/kill`) : réapparition **sur** le bloc (0,65,0), pas à côté.

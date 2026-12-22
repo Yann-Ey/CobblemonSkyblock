@@ -25,6 +25,7 @@
   "command.cobblemonskyblock.triggered": "Événement déclenché.",
   "command.cobblemonskyblock.trigger_impossible": "Impossible maintenant (déjà fait, ou étape précédente manquante).",
   "preflight.cobblemonskyblock.world": "Monde de type One Block",
+  "preflight.cobblemonskyblock.no_other_island": "Pas d'autre île (retirer le mod Standard Skyblock)",
   "preflight.cobblemonskyblock.start_block": "Bloc de départ en place",
   "preflight.cobblemonskyblock.temple_file": "Fichier du temple présent (config/cobblemonskyblock)",
   "preflight.cobblemonskyblock.temple_built": "Temple pré-généré (/oneblock temple)",

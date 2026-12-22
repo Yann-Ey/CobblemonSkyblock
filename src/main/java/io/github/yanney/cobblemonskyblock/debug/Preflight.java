@@ -8,6 +8,7 @@ import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
@@ -19,6 +20,9 @@ import java.util.List;
  * Chaque ligne est verte (✔) ou rouge (✘) ; une seule ligne rouge = ne pas tourner.
  */
 public final class Preflight {
+    private static final ResourceLocation STANDARD_SKYBLOCK_ISLAND =
+            ResourceLocation.fromNamespaceAndPath("skyvoid_standard_skyblock", "place_island");
+
     private Preflight() {}
 
     public record Check(boolean ok, Component label) {}
@@ -34,6 +38,9 @@ public final class Preflight {
         }
         BlockPos start = new BlockPos(0, config.startY, 0);
         checks.add(new Check(!overworld.getBlockState(start).isAir(), Component.translatable("preflight.cobblemonskyblock.start_block")));
+        // Le mod Standard Skyblock pose son île par-dessus le bloc de départ dans chaque monde neuf.
+        checks.add(new Check(server.getFunctions().get(STANDARD_SKYBLOCK_ISLAND).isEmpty(),
+                Component.translatable("preflight.cobblemonskyblock.no_other_island")));
         checks.add(new Check(TemplePlacer.templeFileExists(), Component.translatable("preflight.cobblemonskyblock.temple_file")));
         checks.add(new Check(TemplePlacer.isDone(overworld), Component.translatable("preflight.cobblemonskyblock.temple_built")));
         checks.add(new Check(SpacePortal.hasPortal(overworld), Component.translatable("preflight.cobblemonskyblock.portal")));
