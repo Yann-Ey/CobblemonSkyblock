@@ -1,6 +1,7 @@
 # Pièges connus (à lire avant de coder)
 
 - **Cobblemon ne fait rien apparaître à moins de 16 blocs du joueur** (`minimumSpawningZoneDistanceFromPlayer`, config Cobblemon). Sur une île, rien n'apparaît. Le mod baisse la valeur dans les mondes One Block (`StartingIsland`).
+- **Cobblemon ne fait rien apparaître à moins de 8 blocs d'un être vivant autre que le joueur visé** (`minimumDistanceBetweenEntities`) : sur un seul bloc, un Pokémon sorti ou un ami bloquait tout. `SpawnRoom` ne compte plus les joueurs ni leurs Pokémon ; un sauvage bloque toujours.
 - **Lave sur Limagma/Volcaropod/Chamallot/Camérupt** : interaction native de Cobblemon (`data/cobblemon/pokemon_interactions/*.json`, Pokémon possédé). Ne pas la recoder : on surcharge le JSON (recharge 6000 ticks).
 - **Cobblemon 1.8 en dev** : il faut GraalVM en `localRuntime` (sinon le jeu se fige au chargement, `NoClassDefFoundError: org/graalvm/polyglot/HostAccess`).
 - **Serveur de dev** : icu4j (bibliothèque client de Minecraft) est retiré par Loom ; GraalVM en a besoin → `devServerExtra` dans build.gradle. Testé par `tools/ci/server-smoke.sh` en CI.

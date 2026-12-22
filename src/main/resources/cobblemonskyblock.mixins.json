@@ -6,6 +6,7 @@
   "mixins": [
     "EnderEyeItemMixin",
     "SpawnablePositionMixin",
+    "SpawningZoneGeneratorMixin",
     "PrimaryLevelDataMixin",
     "BattleActorMixin"
   ],
