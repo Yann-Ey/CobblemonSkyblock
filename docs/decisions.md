@@ -14,3 +14,4 @@
 - 2026-12-22 — Enseigne à la 1re arrivée dans le Nether et dans l'Espace, Panthéon quand Deoxys est capturé — proposition de Claude, à valider par Yann
 - 2026-12-22 — Images des Pokémon hors du dépôt (droits de Nintendo) : pack de textures privé `pokemon-pixel-art.zip` ; sans lui, le modèle 3D de Cobblemon s'affiche — Claude
 - 2026-12-22 — La touche de combat de Cobblemon (R) est libérée toute seule au lancement : les raccourcis d'autres mods (JEI, Iris, emotes…) restés par défaut dessus sont retirés — demandé par Yann pour tous les mods
+- 2026-12-22 — Aucune fusion si le check `build` est rouge ou absent ; un run en échec en moins de 30 s se diagnostique avant toute nouvelle version — CobblemonGamble a été fusionné plusieurs fois avec une CI qui ne démarrait pas — Yann

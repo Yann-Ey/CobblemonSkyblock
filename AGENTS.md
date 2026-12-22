@@ -37,3 +37,8 @@ Minecraft 1.21.1, Fabric, Java 21, mappings Mojang, Cobblemon 1.8.4 (versions ex
 4. `tools/ci/server-smoke.sh` : un vrai serveur One Block démarre sans erreur.
 5. Tests en jeu YAMC (`docs/tests.md`) : seulement ce qu'une machine ne peut pas juger (visuel, ressenti).
 Les étages 1 à 4 tournent dans la CI à chaque push : **une PR ne se fusionne que si tout est vert.**
+
+## Porte de fusion (Yann, 2026-12-22, tous les dépôts de mods)
+- **Aucune fusion si le check `build` est rouge ou absent** sur le dernier commit de la PR. Un essai local ou en jeu ne remplace pas ce check. Après la fusion, vérifier que le run de `main` est vert aussi.
+- **Un run qui échoue en moins de 30 secondes n'a rien compilé** : on diagnostique le workflow avant de pousser une nouvelle version. Lire d'abord l'annotation du job (`gh api repos/<dépôt>/check-runs/<id du job>/annotations`), car un job jamais démarré n'a ni étape ni log.
+- Si l'annotation parle de paiement ou de limite de dépense, le YAML n'y est pour rien : on arrête les fusions et on prévient Yann, seul à pouvoir régler son compte GitHub.
