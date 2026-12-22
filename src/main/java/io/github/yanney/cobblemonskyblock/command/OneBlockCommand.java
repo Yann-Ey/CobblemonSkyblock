@@ -2,9 +2,11 @@ package io.github.yanney.cobblemonskyblock.command;
 
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.yanney.cobblemonskyblock.config.SetupMenu;
 import io.github.yanney.cobblemonskyblock.debug.ModRandom;
 import io.github.yanney.cobblemonskyblock.debug.Preflight;
 import io.github.yanney.cobblemonskyblock.debug.WorldBackup;
+import io.github.yanney.cobblemonskyblock.display.Show;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
@@ -24,6 +26,7 @@ import java.util.function.Function;
 /**
  * Commandes opérateur de préparation, de test et de tournage :
  * <ul>
+ *   <li>{@code /oneblock menu} : réglages au clic, vérifications et copie de secours ;</li>
  *   <li>{@code /oneblock temple} et {@code /oneblock temple tp} : pré-génération du temple avant la vidéo ;</li>
  *   <li>{@code /oneblock temple portail} : replace le portail dans la plus grande salle du temple ;</li>
  *   <li>{@code /oneblock portail} : pose un portail de l'Espace devant soi (test, Overworld seulement) ;</li>
@@ -31,7 +34,7 @@ import java.util.function.Function;
  *   <li>{@code /oneblock preflight} : vérifications avant d'appuyer sur « enregistrer » ;</li>
  *   <li>{@code /oneblock sauvegarde} : copie de secours du monde avant un moment clé ;</li>
  *   <li>{@code /oneblock debug seed <n>|off} : hasard du mod fixé, pour rejouer un test à l'identique ;</li>
- *   <li>{@code /oneblock debug declencher heatran|defense|ouvrir|rayquaza|deoxys} : déclenche un événement (test, plan de secours).</li>
+ *   <li>{@code /oneblock debug declencher heatran|defense|ouvrir|rayquaza|deoxys|pantheon} : déclenche un événement (test, plan de secours).</li>
  * </ul>
  */
 public final class OneBlockCommand {
@@ -40,6 +43,8 @@ public final class OneBlockCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 Commands.literal("oneblock").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("menu").executes(ctx -> SetupMenu.open(ctx.getSource().getPlayerOrException())
+                                ? 1 : fail(ctx, "command.cobblemonskyblock.no_client")))
                         .then(Commands.literal("temple")
                                 .executes(ctx -> {
                                     Component message = TemplePlacer.forceBuild(ctx.getSource().getServer().overworld());
@@ -86,14 +91,8 @@ public final class OneBlockCommand {
                             Meteorite.activateBeam(space);
                             return ok(ctx, "command.cobblemonskyblock.beam_on");
                         })))
-                        .then(Commands.literal("preflight").executes(OneBlockCommand::preflight))
-                        .then(Commands.literal("sauvegarde").executes(ctx -> {
-                            CommandSourceStack source = ctx.getSource();
-                            if (!WorldBackup.start(source.getServer(), message -> source.sendSuccess(() -> message, true))) {
-                                return fail(ctx, "command.cobblemonskyblock.backup_running");
-                            }
-                            return ok(ctx, "command.cobblemonskyblock.backup_started");
-                        }))
+                        .then(Commands.literal("preflight").executes(ctx -> preflight(ctx.getSource())))
+                        .then(Commands.literal("sauvegarde").executes(ctx -> backup(ctx.getSource())))
                         .then(Commands.literal("debug")
                                 .then(Commands.literal("seed")
                                         .then(Commands.literal("off").executes(ctx -> {
@@ -133,23 +132,38 @@ public final class OneBlockCommand {
                                         .then(Commands.literal("deoxys").executes(ctx -> withSpace(ctx, space ->
                                                 Meteorite.forceDeoxys(space)
                                                         ? ok(ctx, "command.cobblemonskyblock.triggered")
-                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible"))))))));
+                                                        : fail(ctx, "command.cobblemonskyblock.trigger_impossible"))))
+                                        .then(Commands.literal("pantheon").executes(ctx -> {
+                                            Show.hall(ctx.getSource().getPlayerOrException());
+                                            return ok(ctx, "command.cobblemonskyblock.triggered");
+                                        }))))));
     }
 
-    private static int preflight(CommandContext<CommandSourceStack> ctx) {
-        List<Preflight.Check> checks = Preflight.run(ctx.getSource().getServer());
+    /** Vérifications avant tournage, aussi lancées depuis le menu. */
+    public static int preflight(CommandSourceStack source) {
+        List<Preflight.Check> checks = Preflight.run(source.getServer());
         boolean allOk = true;
         for (Preflight.Check check : checks) {
             allOk &= check.ok();
             Component line = Component.literal(check.ok() ? "✔ " : "✘ ")
                     .withStyle(check.ok() ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .append(check.label().copy().withStyle(ChatFormatting.WHITE));
-            ctx.getSource().sendSuccess(() -> line, false);
+            source.sendSuccess(() -> line, false);
         }
         Component summary = Component.translatable(allOk ? "preflight.cobblemonskyblock.ready" : "preflight.cobblemonskyblock.not_ready")
                 .withStyle(allOk ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD);
-        ctx.getSource().sendSuccess(() -> summary, false);
+        source.sendSuccess(() -> summary, false);
         return allOk ? 1 : 0;
+    }
+
+    /** Copie de secours du monde, aussi lancée depuis le menu. */
+    public static int backup(CommandSourceStack source) {
+        if (!WorldBackup.start(source.getServer(), message -> source.sendSuccess(() -> message, true))) {
+            source.sendFailure(Component.translatable("command.cobblemonskyblock.backup_running"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.cobblemonskyblock.backup_started"), true);
+        return 1;
     }
 
     private static int withSpace(CommandContext<CommandSourceStack> ctx, Function<ServerLevel, Integer> action) {

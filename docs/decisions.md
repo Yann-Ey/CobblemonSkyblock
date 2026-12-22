@@ -10,3 +10,6 @@
 - 2026-12-20 — Cobblemon 1.8.4 (modèle de Rayquaza ; Heatran et Deoxys via Complete Cobblemon Collection) ; pas d'AllTheMons — Claude, accord Yann
 - 2026-12-20 — Tout en blocs Minecraft, pas de modèles 3D sauf nécessité (perf, style) — Yann
 - 2026-12-21 — Heatran surgit quand Yann a les 12 yeux de l'Ender sur lui dans le Nether (pas au 1er seau de lave, « bizarre ») — Yann
+- 2026-12-22 — Style commun aux mods : menu en stand de foire (`/oneblock menu`), barre de boss arrondie avec la tête du Pokémon, enseigne en bois pour les grandes annonces, entrée de boss plein écran, pas de barre permanente en haut, touche H pour tout cacher — Yann
+- 2026-12-22 — Enseigne à la 1re arrivée dans le Nether et dans l'Espace, Panthéon quand Deoxys est capturé — proposition de Claude, à valider par Yann
+- 2026-12-22 — Images des Pokémon hors du dépôt (droits de Nintendo) : pack de textures privé `pokemon-pixel-art.zip` ; sans lui, le modèle 3D de Cobblemon s'affiche — Claude

@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 
@@ -40,6 +41,12 @@ public class HeatranGameTest implements FabricGameTest {
             helper.assertTrue("heatran".equals(heatran.getPokemon().getSpecies().getResourceIdentifier().getPath()), "mauvaise espèce");
             helper.assertTrue(heatran.isPersistenceRequired(), "Heatran peut disparaître tout seul");
             helper.assertTrue(heatran.blockPosition().closerThan(absolute, 4), "Heatran loin du bassin : " + heatran.blockPosition());
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.moveTo(heatran.blockPosition().above(2), 0, 0);
+            var boss = HeatranLair.bossSeenBy(player);
+            helper.assertTrue(boss.isPresent() && boss.get().health() == 1000, "barre de boss absente ou entamée : " + boss);
+            player.moveTo(heatran.blockPosition().offset(100, 0, 0), 0, 0);
+            helper.assertTrue(HeatranLair.bossSeenBy(player).isEmpty(), "barre de boss visible à 100 blocs");
             heatran.discard();
         });
     }

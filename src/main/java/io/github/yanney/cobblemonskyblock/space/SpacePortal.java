@@ -4,6 +4,9 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.display.Hud;
+import io.github.yanney.cobblemonskyblock.display.Show;
+import io.github.yanney.cobblemonskyblock.network.HudPayload;
 import io.github.yanney.cobblemonskyblock.registry.ModBlocks;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -35,6 +38,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -365,7 +369,7 @@ public final class SpacePortal {
         level.playSound(null, state.center, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0F, 1.2F);
         for (ServerPlayer p : level.players()) {
             if (p.blockPosition().closerThan(state.center, 64)) {
-                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.portal_defense"));
+                Show.sign(p, "portal_defense");
             }
         }
     }
@@ -427,6 +431,18 @@ public final class SpacePortal {
         }
     }
 
+    /** Défenseurs restants, pour un joueur proche du portail pendant la défense. */
+    public static Optional<HudPayload.Defense> defenseSeenBy(ServerPlayer player) {
+        ServerLevel overworld = player.getServer().overworld();
+        PortalState state = state(overworld);
+        if (!state.hasPortal || state.open || state.defenders.isEmpty() || player.level() != overworld
+                || !player.blockPosition().closerThan(state.center, 96)) {
+            return Optional.empty();
+        }
+        int left = state.defenders.size();
+        return Optional.of(new HudPayload.Defense(left, Math.max(left, SkyblockConfig.get().portalDefenders)));
+    }
+
     private static void updateBossBar(ServerLevel level, PortalState state) {
         if (bossBar == null) {
             bossBar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
@@ -441,7 +457,7 @@ public final class SpacePortal {
             }
         }
         for (ServerPlayer p : level.players()) {
-            if (p.blockPosition().closerThan(state.center, 96)) {
+            if (p.blockPosition().closerThan(state.center, 96) && !Hud.drawnByClient(p)) {
                 bossBar.addPlayer(p);
             }
         }
@@ -459,7 +475,7 @@ public final class SpacePortal {
         level.sendParticles(ParticleTypes.END_ROD, state.center.getX() + 0.5, state.center.getY() + 1, state.center.getZ() + 0.5, 120, 1.5, 2, 1.5, 0.1);
         for (ServerPlayer p : level.players()) {
             if (p.blockPosition().closerThan(state.center, 96)) {
-                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.portal_open"));
+                Show.sign(p, "portal_open");
             }
         }
     }
