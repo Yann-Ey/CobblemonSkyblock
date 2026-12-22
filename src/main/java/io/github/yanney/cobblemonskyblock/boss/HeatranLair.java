@@ -4,6 +4,8 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.display.Show;
+import io.github.yanney.cobblemonskyblock.network.HudPayload;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -13,7 +15,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -40,8 +42,16 @@ import java.util.UUID;
  */
 public final class HeatranLair {
     private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_heatran";
-    private static final PokemonBossBar BAR = new PokemonBossBar("bossbar.cobblemonskyblock.heatran", BossEvent.BossBarColor.RED, 64);
+    private static final int LAVA_ORANGE = 0xF07A30;
+    private static final PokemonBossBar BAR =
+            new PokemonBossBar("bossbar.cobblemonskyblock.heatran", BossEvent.BossBarColor.RED, LAVA_ORANGE, 64);
+
     private HeatranLair() {}
+
+    /** Ce que ce joueur doit voir du boss en ce moment. */
+    public static Optional<HudPayload.Boss> bossSeenBy(ServerPlayer player) {
+        return BAR.seenBy(player);
+    }
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(HeatranLair::tick);
@@ -129,7 +139,7 @@ public final class HeatranLair {
         nether.playSound(null, lava, SoundEvents.LAVA_AMBIENT, SoundSource.HOSTILE, 3.0F, 0.5F);
         for (ServerPlayer p : nether.players()) {
             if (p.blockPosition().closerThan(lava, 64)) {
-                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.heatran_rumble"));
+                Show.notice(p, Items.LAVA_BUCKET, "heatran_rumble");
             }
         }
     }
@@ -162,7 +172,7 @@ public final class HeatranLair {
         nether.playSound(null, c, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.0F, 0.7F);
         for (ServerPlayer p : nether.players()) {
             if (p.blockPosition().closerThan(c, 64)) {
-                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.heatran"));
+                Show.boss(p, heatran.getPokemon(), LAVA_ORANGE, "heatran");
             }
         }
         CobblemonSkyblock.LOGGER.info("Heatran est sorti de la lave en {}", c);

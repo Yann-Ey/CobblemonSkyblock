@@ -108,3 +108,9 @@ java {
 tasks.matching { it.name == "runServer" || it.name == "runGametest" }.configureEach {
     classpath(configurations.devServerExtra)
 }
+
+// Monde neuf à chaque essai : sinon l'état unique du monde (Heatran déjà sorti…) fait échouer le deuxième lancement.
+tasks.matching { it.name == "runGametest" }.configureEach {
+    def testWorld = layout.buildDirectory.dir("gametest/world")
+    doFirst { delete testWorld }
+}

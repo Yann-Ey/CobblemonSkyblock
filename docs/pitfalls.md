@@ -20,3 +20,5 @@
 
 ## Mixin client sans refmap = crash dans le vrai jeu (2026-12-21)
 Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client-<nom>-refmap.json`). Un mixin client déclaré dans la config du source set main utilise le refmap main, où il n'est pas : le jeu de test marche (noms lisibles), le vrai jeu plante. Les mixins client vont dans `src/client/resources/cobblemonskyblock.client.mixins.json`. `tools/ci/check_jar.py` le vérifie dans la CI. Toujours tester le .jar final dans un vrai profil avant tournage.
+- **GameTest, dimension Espace** : le serveur de test ne charge que les dimensions de base (`getLevel(SpacePortal.SPACE)` vaut `null`). Tester la logique de l'Espace en JUnit, dans une fonction pure.
+- **GameTest, monde gardé** : le monde de `build/gametest` survivait d'un essai à l'autre, et « Heatran déjà sorti » faisait échouer le deuxième. `build.gradle` l'efface maintenant avant chaque lancement.

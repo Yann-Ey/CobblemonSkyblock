@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.display.Show;
+import io.github.yanney.cobblemonskyblock.network.HudPayload;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
 import kotlin.Unit;
@@ -25,7 +27,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +35,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -49,7 +51,9 @@ import java.util.UUID;
  */
 public final class RayquazaBoss {
     private static final String SAVE_NAME = CobblemonSkyblock.MOD_ID + "_rayquaza";
-    private static final PokemonBossBar BAR = new PokemonBossBar("bossbar.cobblemonskyblock.rayquaza", BossEvent.BossBarColor.GREEN, 96);
+    private static final int SKY_GREEN = 0x58C86A;
+    private static final PokemonBossBar BAR =
+            new PokemonBossBar("bossbar.cobblemonskyblock.rayquaza", BossEvent.BossBarColor.GREEN, SKY_GREEN, 96);
 
     /** Combat en cours contre Rayquaza, en attente de la Méga-Évolution. */
     /** Rayquaza (uuid du Pokémon) qui doit méga-évoluer à sa prochaine attaque, dans le combat en cours. */
@@ -64,6 +68,7 @@ public final class RayquazaBoss {
                 if (s.appearAt == 0 && s.rayquazaId == null && !s.defeated) {
                     s.appearAt = destination.getGameTime() + Math.max(1, SkyblockConfig.get().rayquazaDelayTicks);
                     s.setDirty();
+                    Show.sign(player, "space");
                 }
             }
         });
@@ -79,6 +84,11 @@ public final class RayquazaBoss {
             return Unit.INSTANCE;
         });
         ServerTickEvents.END_SERVER_TICK.register(RayquazaBoss::tick);
+    }
+
+    /** Ce que ce joueur doit voir du boss en ce moment. */
+    public static Optional<HudPayload.Boss> bossSeenBy(ServerPlayer player) {
+        return BAR.seenBy(player);
     }
 
     static RayquazaState state(MinecraftServer server) {
@@ -149,7 +159,7 @@ public final class RayquazaBoss {
         space.playSound(null, spot, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 4.0F, 0.8F);
         space.sendParticles(ParticleTypes.END_ROD, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 150, 4, 4, 4, 0.2);
         for (ServerPlayer p : space.players()) {
-            p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza"));
+            Show.boss(p, rayquaza.getPokemon(), SKY_GREEN, "rayquaza");
         }
         CobblemonSkyblock.LOGGER.info("Rayquaza est apparu en {}", spot);
     }
@@ -247,7 +257,7 @@ public final class RayquazaBoss {
                     level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 3.0F, 0.6F);
                 }
                 for (ServerPlayer p : actor.getBattle().getPlayers()) {
-                    p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.rayquaza_mega"));
+                    Show.sign(p, "rayquaza_mega");
                 }
                 CobblemonSkyblock.LOGGER.info("Rayquaza méga-évolue (choix « mega » envoyé à Showdown)");
             }
@@ -282,7 +292,7 @@ public final class RayquazaBoss {
         if (space != null) {
             Meteorite.activateBeam(space);
             for (ServerPlayer p : space.players()) {
-                p.sendSystemMessage(Component.translatable("message.cobblemonskyblock.beam_rises"));
+                Show.sign(p, "beam_rises");
             }
         }
     }

@@ -2,6 +2,7 @@ package io.github.yanney.cobblemonskyblock.world;
 
 import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.display.Show;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,6 +45,7 @@ public final class NetherArrival {
         destination.setBlockAndUpdate(target,
                 StartingIsland.resolveBlock(SkyblockConfig.get().netherArrivalBlock, Blocks.NETHERRACK).defaultBlockState());
         player.addTag(ARRIVAL_TAG);
+        Show.sign(player, "nether");
         CobblemonSkyblock.LOGGER.info("Bloc d'arrivée du Nether posé en {} pour {}", target, player.getName().getString());
     }
 

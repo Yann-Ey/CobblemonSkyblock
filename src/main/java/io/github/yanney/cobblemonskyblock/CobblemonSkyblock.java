@@ -2,6 +2,8 @@ package io.github.yanney.cobblemonskyblock;
 
 import io.github.yanney.cobblemonskyblock.command.OneBlockCommand;
 import io.github.yanney.cobblemonskyblock.config.SkyblockConfig;
+import io.github.yanney.cobblemonskyblock.display.Hud;
+import io.github.yanney.cobblemonskyblock.network.SkyblockNetworking;
 import io.github.yanney.cobblemonskyblock.registry.ModBlocks;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
@@ -53,6 +55,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("void"), VoidChunkGenerator.CODEC);
 
         ModBlocks.init();
+        SkyblockNetworking.register();
         StartingIsland.register();
         StarterKit.register();
         NetherArrival.register();
@@ -67,6 +70,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         Meteorite.register();
         io.github.yanney.cobblemonskyblock.boss.HeatranLair.register();
         io.github.yanney.cobblemonskyblock.boss.RayquazaBoss.register();
+        Hud.register();
 
         LOGGER.info("Cobblemon One Block chargé.");
     }
