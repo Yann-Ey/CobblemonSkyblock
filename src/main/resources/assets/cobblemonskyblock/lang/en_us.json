@@ -19,6 +19,7 @@
   "command.cobblemonskyblock.backup_started": "Backup in progress…",
   "command.cobblemonskyblock.backup_running": "A backup is already running.",
   "command.cobblemonskyblock.backup_done": "Backup finished: %s",
+  "command.cobblemonskyblock.backup_incomplete": "Incomplete backup, %s file(s) missing (see the log): %s",
   "command.cobblemonskyblock.backup_failed": "Backup failed: %s",
   "command.cobblemonskyblock.seed_set": "Mod randomness fixed (seed %s). Run \"/oneblock debug seed off\" before filming.",
   "command.cobblemonskyblock.seed_off": "Mod randomness back to normal.",

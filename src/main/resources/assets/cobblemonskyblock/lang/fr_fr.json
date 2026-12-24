@@ -19,6 +19,7 @@
   "command.cobblemonskyblock.backup_started": "Sauvegarde de secours en cours…",
   "command.cobblemonskyblock.backup_running": "Une sauvegarde est déjà en cours.",
   "command.cobblemonskyblock.backup_done": "Sauvegarde de secours terminée : %s",
+  "command.cobblemonskyblock.backup_incomplete": "Sauvegarde incomplète, %s fichier(s) manquant(s) (voir le journal) : %s",
   "command.cobblemonskyblock.backup_failed": "Sauvegarde de secours impossible : %s",
   "command.cobblemonskyblock.seed_set": "Hasard du mod fixé (graine %s). Pense à « /oneblock debug seed off » avant de tourner.",
   "command.cobblemonskyblock.seed_off": "Hasard du mod normal.",
