@@ -14,6 +14,8 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -41,8 +43,10 @@ public final class WorldBackup {
         Thread thread = new Thread(() -> {
             Component result;
             try {
-                copy(world, target);
-                result = Component.translatable("command.cobblemonskyblock.backup_done", target.toString());
+                List<Path> missed = copy(world, target);
+                result = missed.isEmpty()
+                        ? Component.translatable("command.cobblemonskyblock.backup_done", target.toString())
+                        : Component.translatable("command.cobblemonskyblock.backup_incomplete", missed.size(), target.toString());
             } catch (IOException e) {
                 CobblemonSkyblock.LOGGER.error("Sauvegarde de secours impossible", e);
                 result = Component.translatable("command.cobblemonskyblock.backup_failed", e.getMessage());
@@ -61,7 +65,13 @@ public final class WorldBackup {
         return true;
     }
 
-    private static void copy(Path source, Path target) throws IOException {
+    /**
+     * Copie le monde. Un fichier illisible (verrouillé par un autre mod) n'arrête pas la copie du reste.
+     *
+     * @return les fichiers qui n'ont pas pu être copiés, relatifs au monde
+     */
+    static List<Path> copy(Path source, Path target) throws IOException {
+        List<Path> missed = new ArrayList<>();
         Files.walkFileTree(source, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
@@ -70,12 +80,27 @@ public final class WorldBackup {
             }
 
             @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                if (!file.getFileName().toString().equals("session.lock")) {
-                    Files.copy(file, target.resolve(source.relativize(file).toString()));
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                if (isCopied(file.getFileName().toString())) {
+                    Path relative = source.relativize(file);
+                    try {
+                        Files.copy(file, target.resolve(relative.toString()));
+                    } catch (IOException e) {
+                        CobblemonSkyblock.LOGGER.error("Fichier absent de la sauvegarde de secours : {}", relative, e);
+                        missed.add(relative);
+                    }
                 }
                 return FileVisitResult.CONTINUE;
             }
         });
+        return missed;
+    }
+
+    /**
+     * Distant Horizons garde sa base ouverte pendant la partie et Windows en refuse la lecture. Elle ne contient
+     * que le décor lointain, qu'il recalcule tout seul.
+     */
+    private static boolean isCopied(String fileName) {
+        return !fileName.equals("session.lock") && !fileName.startsWith("DistantHorizons.sqlite");
     }
 }
