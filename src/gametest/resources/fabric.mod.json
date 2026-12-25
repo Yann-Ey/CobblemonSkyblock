@@ -6,6 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
+      "io.github.yanney.cobblemonskyblock.gametest.PlayerSavesGameTest",
       "io.github.yanney.cobblemonskyblock.gametest.SpacePortalGameTest",
       "io.github.yanney.cobblemonskyblock.gametest.HeatranGameTest",
       "io.github.yanney.cobblemonskyblock.gametest.HudGameTest",
