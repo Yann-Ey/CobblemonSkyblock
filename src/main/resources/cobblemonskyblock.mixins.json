@@ -4,7 +4,7 @@
   "package": "io.github.yanney.cobblemonskyblock.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "MinecraftServerAccessor",
+    "DimensionDataStorageAccessor",
     "EnderEyeItemMixin",
     "SpawnablePositionMixin",
     "SpawningZoneGeneratorMixin",
