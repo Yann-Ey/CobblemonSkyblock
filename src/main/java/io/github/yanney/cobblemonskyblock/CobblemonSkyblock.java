@@ -72,6 +72,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         io.github.yanney.cobblemonskyblock.boss.RayquazaBoss.register();
         Hud.register();
 
+        PlayerSaves.register();
         LOGGER.info("Cobblemon One Block chargé.");
     }
 }

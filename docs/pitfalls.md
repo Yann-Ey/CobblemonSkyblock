@@ -26,3 +26,10 @@ Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client
 - **Complete Cobblemon Collection 1.8.4 peut fermer le jeu** : certains modèles citent des animations absentes (vu avec Arceus, à son premier clignement d'yeux ; Heatran et une quarantaine d'autres ont le même défaut dans leurs fichiers). `MissingAnimationMixin` (client, repris de CobblemonAlchemy) joue l'animation du même nom si elle existe ailleurs, sinon rien.
 - **Standard Skyblock (standard-skyblock-2.0.4) pose une île au départ de chaque monde neuf**, par-dessus le bloc unique. Un preflight vert et un journal sans erreur ne suffisent pas : regarder les blocs autour du départ.
 - **Distant Horizons verrouille `DistantHorizons.sqlite-shm` sous Windows** : `/oneblock sauvegarde` s'arrêtait à ce fichier (8 fichiers copiés sur 374, vu le 2026-12-24). `WorldBackup` laisse de côté sa base, qu'il recalcule, et un fichier illisible n'arrête plus la copie : le message dit alors « Sauvegarde incomplète ».
+
+## Enregistrement toutes les 30 s (2026-12-25)
+- Minecraft n'enregistre les joueurs que toutes les 5 min, mais les blocs et coffres en continu. `PlayerSaves` enregistre donc les joueurs et la progression toutes les 30 s, comme Cobblemon ses équipes.
+- Les fichiers sont écrits hors du fil du jeu : sur le PC de Yann, `PlayerList.saveAll()` y prenait 41 ms en général, une fois 1,1 s. Attendre la fin de l'écriture (`writing.join()`) avant que Minecraft n'écrive les mêmes.
+- Ne pas appeler `saveEverything` à la place : il réécrit aussi les entités et les chunks.
+- En solo, l'inventaire de l'hôte est relu dans `level.dat`, pas dans `playerdata`.
+- Restent à 5 min : succès, statistiques, objets posés au sol et autres entités. Mettre le jeu en pause en solo enregistre tout.
