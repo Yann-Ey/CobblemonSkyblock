@@ -17,3 +17,7 @@
 - 2026-12-22 — Aucune fusion si le check `build` est rouge ou absent ; un run en échec en moins de 30 s se diagnostique avant toute nouvelle version — CobblemonGamble a été fusionné plusieurs fois avec une CI qui ne démarrait pas — Yann
 - 2026-12-22 — « Créer un nouveau monde » choisit le type One Block d'office, et le preflight refuse le mod Standard Skyblock : Yann a créé un monde normal, puis un monde recouvert par l'île de ce mod
 - 2026-12-24 — Les grands moments (portail, Méga-Évolution, faisceau, Panthéon) sont annoncés au mod B-roll s'il est installé (`BrollMarks`), pour les repères et les plans extérieurs ; ni paquet réseau ni dépendance en plus — demandé par Yann
+- 2026-12-29 — Voltorbe de Hisui lâche toujours 2 à 4 Noigrumes rouges (seule source de Noigrumes de l'île), réglable dans la config — Poké Balls trop lentes à refaire — Yann
+- 2026-12-29 — Touche I : le personnage mine seul la cobble du générateur, même jeu en arrière-plan ; une seule case (eau et lave autour), arrêt si coup, déplacement, pioche presque cassée ou inventaire plein ; rien à l'écran sauf arrêt tout seul — demandé par Yann
+- 2026-12-29 — Fight or Flight : touche N sur « Auto Battle » si elle n'en a pas ; réglages du profil : bâton non exigé, pas de seuil d'amitié, attaque aussi plus fort que lui — Yann (« attaquent tout automatiquement »)
+- 2026-12-29 — Ce que lâche un Pokémon vaincu arrive directement dans l'inventaire, même s'il tombe dans le vide ; à ses pieds si l'inventaire est plein — demandé par Yann
