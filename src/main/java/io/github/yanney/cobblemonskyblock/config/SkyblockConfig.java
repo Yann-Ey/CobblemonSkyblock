@@ -160,6 +160,9 @@ public final class SkyblockConfig {
     public int hisuianVoltorbApricornMin = 2;
     public int hisuianVoltorbApricornMax = 4;
 
+    /** Ce que lâche un Pokémon vaincu va droit dans l'inventaire du joueur (monde One Block). Demandé par Yann, 29/12. */
+    public boolean pokemonDropsToInventory = true;
+
 
     /** @return la configuration chargée */
     /** Cache l'écran « Paramètres expérimentaux » (normal pour un monde moddé, inutile pour la vidéo). */

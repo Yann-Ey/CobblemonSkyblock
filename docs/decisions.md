@@ -20,3 +20,4 @@
 - 2026-12-29 — Voltorbe de Hisui lâche toujours 2 à 4 Noigrumes rouges (seule source de Noigrumes de l'île), réglable dans la config — Poké Balls trop lentes à refaire — Yann
 - 2026-12-29 — Touche I : le personnage mine seul la cobble du générateur, même jeu en arrière-plan ; une seule case (eau et lave autour), arrêt si coup, déplacement, pioche presque cassée ou inventaire plein ; rien à l'écran sauf arrêt tout seul — demandé par Yann
 - 2026-12-29 — Fight or Flight : touche N sur « Auto Battle » si elle n'en a pas ; réglages du profil : bâton non exigé, pas de seuil d'amitié, attaque aussi plus fort que lui — Yann (« attaquent tout automatiquement »)
+- 2026-12-29 — Ce que lâche un Pokémon vaincu arrive directement dans l'inventaire, même s'il tombe dans le vide ; à ses pieds si l'inventaire est plein — demandé par Yann

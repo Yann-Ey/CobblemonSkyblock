@@ -7,6 +7,7 @@ import io.github.yanney.cobblemonskyblock.network.SkyblockNetworking;
 import io.github.yanney.cobblemonskyblock.registry.ModBlocks;
 import io.github.yanney.cobblemonskyblock.space.Meteorite;
 import io.github.yanney.cobblemonskyblock.space.SpacePortal;
+import io.github.yanney.cobblemonskyblock.pokemon.DropsToPlayer;
 import io.github.yanney.cobblemonskyblock.pokemon.RareDrops;
 import io.github.yanney.cobblemonskyblock.spawning.SpawnBalance;
 import io.github.yanney.cobblemonskyblock.temple.TemplePlacer;
@@ -64,6 +65,7 @@ public final class CobblemonSkyblock implements ModInitializer {
         io.github.yanney.cobblemonskyblock.world.SquatterRemoval.register();
         SpawnBalance.register();
         RareDrops.register();
+        DropsToPlayer.register();
         TemplePlacer.register();
         OneBlockCommand.register();
         SpacePortal.register();
