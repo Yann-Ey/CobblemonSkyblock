@@ -25,6 +25,7 @@ public final class CobblemonSkyblockClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BattleKey.register();
+        CobbleMiner.register();
         BlockEntityRenderers.register(ModBlocks.METEOR_BEAM_ENTITY, context -> new MeteorBeamRenderer());
         ClientPlayNetworking.registerGlobalReceiver(OpenSetupPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new SetupScreen(payload))));

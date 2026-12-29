@@ -153,6 +153,13 @@ public final class SkyblockConfig {
     /** Chance (en %) qu'un Magicarpe vaincu lâche le modèle de la Poké Canne. */
     public float magikarpRodTemplateChance = 5.0F;
 
+    /**
+     * Noigrumes rouges lâchés à chaque fois par Voltorbe de Hisui (Cobblemon : 0 ou 1), pour fabriquer des Poké Balls.
+     * Maximum à 0 : drops normaux de Cobblemon. Demandé par Yann, 29/12.
+     */
+    public int hisuianVoltorbApricornMin = 2;
+    public int hisuianVoltorbApricornMax = 4;
+
 
     /** @return la configuration chargée */
     /** Cache l'écran « Paramètres expérimentaux » (normal pour un monde moddé, inutile pour la vidéo). */

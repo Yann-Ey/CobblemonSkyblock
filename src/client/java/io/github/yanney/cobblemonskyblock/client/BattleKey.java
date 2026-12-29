@@ -5,6 +5,7 @@ import io.github.yanney.cobblemonskyblock.CobblemonSkyblock;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * La touche de combat de Cobblemon (R) est aussi prise par Iris, JEI, Axiom… et ne répond alors plus.
@@ -16,6 +17,21 @@ final class BattleKey {
 
     static void register() {
         ClientLifecycleEvents.CLIENT_STARTED.register(BattleKey::free);
+        ClientLifecycleEvents.CLIENT_STARTED.register(BattleKey::bindAutoBattle);
+    }
+
+    /** « Auto Battle » de Fight or Flight n'a pas de touche au départ : N, si elle est libre (demandé par Yann, 29/12). */
+    private static void bindAutoBattle(Minecraft client) {
+        KeyMapping auto = null;
+        InputConstants.Key n = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_N);
+        for (KeyMapping key : client.options.keyMappings) {
+            if (key.getName().equals("key.fightorflight.cmdmode.auto_battle")) auto = key;
+            else if (key.saveString().equals(n.getName())) return;
+        }
+        if (auto == null || !auto.isUnbound()) return;
+        auto.setKey(n);
+        KeyMapping.resetMapping();
+        client.options.save();
     }
 
     private static void free(Minecraft client) {
